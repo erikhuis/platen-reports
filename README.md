@@ -26,7 +26,7 @@ report.
 | `PlatenReports.NCalc` | NuGet | `visibleIf` condition evaluation | shipped |
 | `PlatenReports.AspNetCore` | NuGet | Endpoint mapping, DI, and the authorization port | shipped |
 | `PlatenReports.Sql` | NuGet | SQL data provider | placeholder |
-| `PlatenReports.Pdf` | NuGet | PDF layout + output | placeholder |
+| `PlatenReports.Pdf` | NuGet | PDF layout + output (PDFsharp 6.2.4, MIT, pinned) | in progress — layout engine landed, renderer not yet wired |
 | `@platen-reports/model` | npm | Document model, overlay algebra and wire contracts. **No framework, no dependencies.** | shipped |
 | `@platen-reports/designer` | npm | React report designer | shipped |
 

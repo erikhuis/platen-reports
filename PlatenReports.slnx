@@ -12,5 +12,6 @@
     <Project Path="tests/PlatenReports.AspNetCore.Tests/PlatenReports.AspNetCore.Tests.csproj" />
     <Project Path="tests/PlatenReports.Core.Tests/PlatenReports.Core.Tests.csproj" />
     <Project Path="tests/PlatenReports.NCalc.Tests/PlatenReports.NCalc.Tests.csproj" />
+    <Project Path="tests/PlatenReports.Pdf.Tests/PlatenReports.Pdf.Tests.csproj" />
   </Folder>
 </Solution>
