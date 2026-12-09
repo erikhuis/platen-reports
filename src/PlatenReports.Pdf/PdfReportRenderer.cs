@@ -78,7 +78,7 @@ public sealed class PdfReportRenderer : IReportRenderer
     {
         var (width, height) = page.Size.Equals("letter", StringComparison.OrdinalIgnoreCase)
             ? (612d, 792d)
-            : (595.4d, 842d);
+            : (595d, 842d);
         if (page.Orientation.Equals("landscape", StringComparison.OrdinalIgnoreCase))
         {
             (width, height) = (height, width);

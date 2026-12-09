@@ -467,7 +467,7 @@ public class PdfReportRendererTests
 
         var image = page.Ops.Single(o => o.Kind == "image");
         image.Height.Should().BeLessThanOrEqualTo(24);
-        (image.X + image.Width).Should().BeApproximately(595.4 - 24, 0.01, "right-aligned to the content edge");
+        (image.X + image.Width).Should().BeApproximately(595 - 24, 0.01, "right-aligned to the content edge");
     }
 
     [Fact]
@@ -493,6 +493,90 @@ public class PdfReportRendererTests
         writer.Pages.Should().OnlyContain(p => p.Texts.Any(t => t.Text == "Description"), "the header repeats on every page");
         AllText(writer).Count(t => t.StartsWith("Row number ", StringComparison.Ordinal)).Should().Be(5000);
         AssertIsPdf(RenderPdf(model, data));
+    }
+
+    [Fact]
+    public void Deeply_nested_containers_render()
+    {
+        // Built directly: the parser caps JSON depth at 64 (about 30 containers), and the
+        // renderer should not rely on that to stay safe.
+        ReportElement element = new TextElement { Id = "leaf", Text = new LocalizedText("deep") };
+        for (var i = 0; i < 200; i++)
+        {
+            element = new ContainerElement { Id = $"c{i}", Children = [element] };
+        }
+
+        var model = new ReportDocumentModel
+        {
+            Key = "deep",
+            Version = "1.0.0",
+            Title = new LocalizedText("Deep"),
+            DataSource = "test",
+            Body = [element],
+        };
+
+        var act = () => RenderPdf(model, ReportDataContext.Empty);
+
+        AssertIsPdf(act.Should().NotThrow().Subject);
+    }
+
+    [Fact]
+    public void A_card_longer_than_a_page_splits_across_pages_with_its_border_on_each()
+    {
+        var model = ReportDefinitionParser.Parse("""
+        {
+          "schemaVersion": 1, "key": "long", "version": "1.0.0", "title": "Long", "dataSource": "test",
+          "body": [ { "id": "card", "type": "container", "title": "Notes",
+            "children": [ { "id": "f", "type": "field", "path": "notes" } ] } ]
+        }
+        """);
+        var data = new ReportDataContext(new Dictionary<string, object?>
+        {
+            ["notes"] = string.Join("\n", Enumerable.Range(1, 400).Select(i => $"Line {i}")),
+        });
+
+        var writer = Record(model, data);
+
+        writer.Pages.Should().HaveCountGreaterThan(3);
+        AllText(writer).Count(t => t.StartsWith("Line ", StringComparison.Ordinal)).Should().Be(400, "nothing is lost at a page break");
+        writer.Pages.Should().OnlyContain(p => p.Rects.Count(r => r.Color == Drawing.PdfColor.GreyMedium) >= 4, "the card's border is drawn on every fragment");
+    }
+
+    [Fact]
+    public void A_spacer_taller_than_the_page_is_clipped_and_the_render_completes()
+    {
+        var model = ReportDefinitionParser.Parse("""
+        {
+          "schemaVersion": 1, "key": "tall", "version": "1.0.0", "title": "Tall", "dataSource": "test",
+          "body": [ { "id": "before", "type": "text", "text": "before" },
+                    { "id": "s", "type": "spacer", "height": 5000 },
+                    { "id": "after", "type": "text", "text": "after" } ]
+        }
+        """);
+
+        var act = () => RenderPdf(model, ReportDataContext.Empty);
+
+        AssertIsPdf(act.Should().NotThrow().Subject);
+    }
+
+    [Fact]
+    public void A_portrait_logo_in_a_constrained_header_cell_stays_inside_it()
+    {
+        var noHeight = AllElementTypes.Replace(", \"height\": 24", string.Empty);
+        var page = Record(ReportDefinitionParser.Parse(noHeight), SampleData(), logo: Convert.FromBase64String(TallTenantLogoPngBase64)).Pages[0];
+
+        var image = page.Ops.Single(o => o.Kind == "image");
+        image.Height.Should().BeApproximately(ReportNodeBuilder.DefaultImageHeightCap, 0.01, "the default cap applies when height is omitted");
+        image.Width.Should().BeLessThan(image.Height);
+    }
+
+    [Fact]
+    public void Letter_landscape_uses_the_incumbent_page_size()
+    {
+        var geometry = PdfReportRenderer.ResolveGeometry(new ReportPageSetup { Size = "Letter", Orientation = "landscape", Margin = 30 });
+
+        geometry.Should().Be(new Layout.PageGeometry(792, 612, 30));
+        PdfReportRenderer.ResolveGeometry(new ReportPageSetup()).Should().Be(new Layout.PageGeometry(595, 842, 24));
     }
 
     private static void AssertIsPdf(byte[] bytes)

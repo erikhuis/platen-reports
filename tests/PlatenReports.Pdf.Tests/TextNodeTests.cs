@@ -130,4 +130,23 @@ public class TextNodeTests
 
         node.Layout(500, 100).Height.Should().Be(20);
     }
+
+    [Fact]
+    public void Urls_break_after_a_slash_and_words_after_a_hyphen()
+    {
+        T.Text("see https://example.com/manual").LinesFor(130)
+            .Select(l => string.Concat(l.Segments.Select(s => s.Text)))
+            .Should().Equal("see https://example.com/", "manual");
+
+        T.Text("a follow-up").LinesFor(50)
+            .Select(l => string.Concat(l.Segments.Select(s => s.Text)))
+            .Should().Equal("a follow-", "up");
+    }
+
+    [Fact]
+    public void Leading_or_trailing_hyphens_and_double_slashes_are_not_break_points()
+    {
+        T.Text("-5 a//b").LinesFor(1000).Single().Segments.Single().Text.Should().Be("-5 a//b");
+        T.Text("x-").LinesFor(5).Select(l => string.Concat(l.Segments.Select(s => s.Text))).Should().Equal("x", "-");
+    }
 }

@@ -205,6 +205,17 @@ internal sealed class TextNode : LayoutNode
             var start = 0;
             for (var i = 0; i <= text.Length; i++)
             {
+                if (i < text.Length && IsBreakAfter(text, i))
+                {
+                    // A soft break (after '/' or '-'): the word so far may end a line, with no
+                    // space to drop.
+                    var head = text[start..(i + 1)];
+                    _word.Add(new Piece(head, run.Style, run.Url, TextRunKind.Text, Measure(head, run.Style)));
+                    FlushWord();
+                    start = i + 1;
+                    continue;
+                }
+
                 var boundary = i == text.Length || text[i] is ' ' or '\t' or '\n';
                 if (!boundary)
                 {
@@ -233,6 +244,21 @@ internal sealed class TextNode : LayoutNode
 
                 start = i + 1;
             }
+        }
+
+        /// <summary>
+        /// The two break opportunities inside a word that matter in print, after the Unicode line
+        /// breaking rules: after a slash before a letter or digit (URLs and paths), and after a
+        /// hyphen between letters or digits. Without them a URL is one unbreakable word.
+        /// </summary>
+        private static bool IsBreakAfter(string text, int i)
+        {
+            if (i == 0 || i + 1 >= text.Length || !char.IsLetterOrDigit(text[i + 1]))
+            {
+                return false;
+            }
+
+            return text[i] == '/' || (text[i] == '-' && char.IsLetterOrDigit(text[i - 1]));
         }
 
         private void FlushWord()
