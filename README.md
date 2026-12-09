@@ -26,7 +26,7 @@ report.
 | `PlatenReports.NCalc` | NuGet | `visibleIf` condition evaluation | shipped |
 | `PlatenReports.AspNetCore` | NuGet | Endpoint mapping, DI, and the authorization port | shipped |
 | `PlatenReports.Sql` | NuGet | SQL data provider | placeholder |
-| `PlatenReports.Pdf` | NuGet | PDF layout + output (PDFsharp 6.2.4, MIT, pinned) | in progress — layout engine landed, renderer not yet wired |
+| `PlatenReports.Pdf` | NuGet | PDF layout + output (PDFsharp 6.2.4, MIT, pinned) | renderer complete; golden-file parity with the QuestPDF incumbent in progress |
 | `@platen-reports/model` | npm | Document model, overlay algebra and wire contracts. **No framework, no dependencies.** | shipped |
 | `@platen-reports/designer` | npm | React report designer | shipped |
 
@@ -53,12 +53,13 @@ The `Add*` methods are declared in `Microsoft.Extensions.DependencyInjection`, s
 ```csharp
 builder.Services
     .AddPlatenReports()                 // the engine
-    .AddNCalcReportConditions();        // optional: visibleIf support
+    .AddNCalcReportConditions()         // optional: visibleIf support
+    .AddPlatenReportsPdf();             // optional: the PDF renderer (PlatenReports.Pdf)
 
 // The ports the engine cannot invent. Yours:
 builder.Services.AddSingleton<IReportDefinitionSource>(/* … */);
 builder.Services.AddSingleton<IReportDataProviderRegistry>(/* … */);
-builder.Services.AddSingleton<IReportRenderer>(/* … */);
+builder.Services.AddSingleton<IReportRenderer>(/* … */);    // unless AddPlatenReportsPdf() above
 builder.Services.AddSingleton<IReportOverlayStore>(/* … */);
 builder.Services.AddSingleton<IReportAssetProvider>(/* … */);
 builder.Services.AddSingleton<IReportAuthorizer, MyReportAuthorizer>();
@@ -135,6 +136,21 @@ reporting product is this project's top risk, and the list exists so that
 
 A feature request that needs one of these is not a small change to Platen
 Reports — it is a different product.
+
+## PDF output
+
+`PlatenReports.Pdf` lays reports out with its own engine and writes them through
+**PDFsharp 6.2.4**, pinned exactly: it is the last MIT-licensed release (PDFsharp moved to
+AGPL-3.0 from 6.5.0). Reports are set in **Lato** (SIL OFL 1.1), embedded in the package, so
+a host needs no fonts installed — the usual state of a Linux container.
+
+The renderer never fails a print for content reasons: a bad template prints a placeholder, a
+failing `visibleIf` hides its element, an unreadable image draws nothing, and content taller
+than a page is clipped with a logged warning.
+
+**Not AOT-compatible.** `PlatenReports.Core`'s `ReportDataTreeBuilder` and
+`ReportFieldDescriber` are reflection-based, so the packages do not claim
+`IsAotCompatible`. Trimmed or Native AOT hosts are not supported.
 
 ## Licence
 
