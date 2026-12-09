@@ -6,8 +6,10 @@ namespace PlatenReports;
 /// <summary>A curated data source for one report root.</summary>
 /// <remarks>
 /// Providers are the only way a report definition reaches data. The definition binds fields by
-/// dotted path into the tree the provider returns and can never express its own query — which
-/// is what makes a definition safe to let a customer administrator customise.
+/// dotted path into the tree the provider returns. A customisation overlay can never express a
+/// query — which is what makes a definition safe to let a customer administrator customise. (A
+/// <em>published</em> definition may carry SQL for <c>PlatenReports.Sql</c>; overlays and preview
+/// drafts never reach that provider, because providers are resolved from the published definition.)
 /// </remarks>
 public interface IReportDataProvider
 {

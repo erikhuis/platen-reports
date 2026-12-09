@@ -72,6 +72,16 @@ public static class ReportFieldDescriber
         || type == typeof(DateTime) || type == typeof(DateTimeOffset)
         || type == typeof(DateOnly) || type == typeof(TimeOnly) || type == typeof(TimeSpan);
 
+    /// <summary>The field-tree type name for a scalar CLR type.</summary>
+    /// <remarks>
+    /// The one place the type vocabulary is decided. DTO-described trees use it through
+    /// <see cref="FromType"/>, and <c>PlatenReports.Sql</c> uses it for columns it discovers
+    /// from a database's result-set schema, so the two kinds of tree cannot drift apart.
+    /// </remarks>
+    /// <param name="type">A scalar type; nullable wrappers are unwrapped.</param>
+    /// <returns>One of <c>bool</c>, <c>guid</c>, <c>date</c>, <c>string</c> or <c>number</c>.</returns>
+    public static string ScalarKindOf(Type type) => ScalarKind(Nullable.GetUnderlyingType(type) ?? type);
+
     private static string ScalarKind(Type type)
     {
         if (type == typeof(bool))
