@@ -363,4 +363,39 @@ public sealed class SqliteProviderTests : IDisposable
             TestData.Params(("workOrderId", TestData.Order2.ToString())), default);
         AsRow(data.Root["workOrder"])["number"].Should().Be("WO-002");
     }
+
+    [Fact]
+    public async Task Renders_repeatedly_over_a_read_only_file_connection()
+    {
+        // Regression: Microsoft.Data.Sqlite's BeginTransaction() is BEGIN IMMEDIATE, which needs
+        // the write lock and fails on Mode=ReadOnly once a pooled connection has query_only set.
+        var path = Path.Combine(Path.GetTempPath(), $"platen-ro-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var create = new SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                create.Open();
+                TestData.Exec(create, "CREATE TABLE t (x INTEGER); INSERT INTO t VALUES (1), (2);");
+            }
+
+            var connection = new SqlReportConnection("reporting", SqlDialect.Sqlite,
+                () => new SqliteConnection($"Data Source={path};Mode=ReadOnly"));
+            var connections = new SqlReportConnections([connection]);
+            await SqlReadOnlyCanary.EnsureReadOnlyAsync(connections);
+            var provider = new SqlReportDataProviderFactory(connections).Create(TestData.WithDataSets("""
+            { "connection": "reporting", "dialect": "sqlite", "sets": [ { "name": "xs", "sql": "SELECT x FROM t" } ] }
+            """, "[]"));
+
+            for (var i = 0; i < 3; i++)
+            {
+                var data = await provider.LoadAsync(ReportParameters.Empty, default);
+                data.Root["xsCount"].Should().Be(2);
+            }
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
 }

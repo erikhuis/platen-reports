@@ -144,7 +144,7 @@ public sealed class SqlReportDataProvider : IReportDataProvider
 
         await using var connection = OpenGuarded();
         await connection.OpenAsync(ct).ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(ct).ConfigureAwait(false);
+        await using var transaction = DataSets.Dialect.BeginTransaction(connection);
         try
         {
             foreach (var statement in DataSets.Dialect.SessionPrelude(_options.CommandTimeout))
@@ -318,7 +318,7 @@ public sealed class SqlReportDataProvider : IReportDataProvider
         {
             using var connection = OpenGuarded();
             connection.Open();
-            using var transaction = connection.BeginTransaction();
+            using var transaction = DataSets.Dialect.BeginTransaction(connection);
             try
             {
                 foreach (var statement in DataSets.Dialect.SessionPrelude(_options.CommandTimeout))

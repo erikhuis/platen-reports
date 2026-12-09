@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "key": "work-orders",
+  "version": "1.0.0",
+  "title": { "en": "Work orders", "nl": "Werkorders" },
+  "dataSource": "work-orders",
+  "parameters": [ { "name": "status", "type": "string", "required": false, "label": "Status" } ],
+  "dataSets": {
+    "connection": "reporting",
+    "dialect": "sqlite",
+    "sets": [
+      {
+        "name": "workOrders", "maxRows": 200, "tenantColumn": "tenantId",
+        "sql": [
+          "SELECT wo.Number AS number, wo.Title AS title, wo.Status AS status, wo.DueDate AS dueDate,",
+          "       wo.TenantId AS tenantId, s.Name AS siteName",
+          "FROM WorkOrders wo JOIN Sites s ON s.Id = wo.SiteId",
+          "WHERE wo.TenantId = {{__tenantId}}",
+          "  AND ({{status}} IS NULL OR wo.Status = {{status}})",
+          "ORDER BY wo.DueDate, wo.Number"
+        ],
+        "columns": [
+          { "name": "number", "type": "string" }, { "name": "title", "type": "string" },
+          { "name": "status", "type": "string" }, { "name": "dueDate", "type": "date" },
+          { "name": "tenantId", "type": "guid" }, { "name": "siteName", "type": "string" }
+        ]
+      }
+    ]
+  },
+  "body": [
+    { "id": "heading", "type": "text", "text": "Work orders ({{ workOrdersCount }})", "style": { "fontSize": 16, "bold": true } },
+    {
+      "id": "orders-table", "type": "table", "bind": "workOrders",
+      "emptyText": "No work orders match.",
+      "columns": [
+        { "id": "col-number", "header": "Number", "path": "number" },
+        { "id": "col-title", "header": "Title", "path": "title" },
+        { "id": "col-site", "header": "Site", "path": "siteName" },
+        { "id": "col-status", "header": "Status", "path": "status" },
+        { "id": "col-due", "header": "Due", "path": "dueDate", "format": "d" }
+      ]
+    },
+    { "id": "orders-truncated", "type": "text", "visibleIf": "workOrdersTruncated", "text": "More work orders exist than this report shows." }
+  ]
+}

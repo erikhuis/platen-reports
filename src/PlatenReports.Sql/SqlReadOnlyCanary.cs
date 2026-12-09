@@ -49,7 +49,7 @@ public static class SqlReadOnlyCanary
         DbTransaction? transaction = null;
         try
         {
-            transaction = await db.BeginTransactionAsync(ct).ConfigureAwait(false);
+            transaction = connection.Dialect.BeginTransaction(db);
             await using var command = db.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = connection.Dialect.CanaryStatement;

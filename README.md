@@ -136,6 +136,9 @@ await SqlReadOnlyCanary.EnsureReadOnlyAsync(app.Services.GetRequiredService<SqlR
 > **`{{name}}` inside `sql` is a bound parameter, not Scriban.** Only a bare parameter name is
 > allowed between the braces; filters, expressions and dotted paths are validation errors.
 
+[`samples/PlatenReports.Samples.Sqlite`](samples/PlatenReports.Samples.Sqlite) is a runnable host that
+does exactly this over a SQLite file: `dotnet run --project samples/PlatenReports.Samples.Sqlite`.
+
 Read [docs/sql-provider.md](docs/sql-provider.md) before deploying it: the security model depends on a
 read-only database principal that only the host can provide.
 

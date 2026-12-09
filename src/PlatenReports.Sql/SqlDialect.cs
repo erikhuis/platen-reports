@@ -84,6 +84,11 @@ public abstract class SqlDialect
     /// </remarks>
     public abstract bool Matches(DbConnection connection);
 
+    /// <summary>Begins the transaction a render (or probe, or canary) runs in.</summary>
+    /// <param name="connection">An open connection.</param>
+    /// <returns>The transaction.</returns>
+    public virtual DbTransaction BeginTransaction(DbConnection connection) => connection.BeginTransaction();
+
     /// <summary>Converts a parameter value to the form the driver should bind.</summary>
     /// <param name="value">The typed value, never <see langword="null"/>.</param>
     /// <returns>The value to bind.</returns>
@@ -136,6 +141,17 @@ public abstract class SqlDialect
         public override bool Matches(DbConnection connection) =>
             TypeNameIs(connection, "Microsoft.Data.Sqlite.SqliteConnection")
             || TypeNameIs(connection, "System.Data.SQLite.SQLiteConnection");
+
+        // Microsoft.Data.Sqlite's BeginTransaction() issues BEGIN IMMEDIATE, which takes the write
+        // lock — and so fails on a connection opened Mode=ReadOnly, the very connection a report
+        // should use. Its BeginTransaction(bool deferred) overload issues a plain, read-friendly
+        // BEGIN. Found by reflection so this package needs no reference to the driver.
+        public override DbTransaction BeginTransaction(DbConnection connection)
+        {
+            var deferred = connection.GetType().GetMethod(
+                "BeginTransaction", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance, [typeof(bool)]);
+            return deferred?.Invoke(connection, [true]) as DbTransaction ?? connection.BeginTransaction();
+        }
 
         // Microsoft.Data.Sqlite binds a Guid as a 16-byte BLOB, which never equals the TEXT form
         // SQLite schemas almost always store. Bind the canonical lowercase text instead.
