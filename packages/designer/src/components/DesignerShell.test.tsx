@@ -70,8 +70,8 @@ describe('DesignerShell host contract', () => {
     expect(screen.queryByTestId('designer-revert')).not.toBeInTheDocument();
     expect(screen.queryByTestId('designer-export')).not.toBeInTheDocument();
     // …no mode badges or banners…
-    expect(screen.queryByTestId('designer-tenant-badge')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('designer-tenant-banner')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('designer-overlay-badge')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('designer-overlay-banner')).not.toBeInTheDocument();
     expect(screen.queryByTestId('designer-standard-badge')).not.toBeInTheDocument();
     // …and the inspector stays read-only for every selection, not just the initial one:
     // report settings render as bare rows (no lock chrome — there is nothing to lock),
@@ -89,11 +89,11 @@ describe('DesignerShell host contract', () => {
     renderShell({ canEdit: true });
 
     expect(screen.getByTestId('designer-authoring-seg')).toBeInTheDocument();
-    expect(screen.getByTestId('designer-tenant-badge')).toBeInTheDocument();
-    expect(screen.getByTestId('designer-tenant-banner')).toBeInTheDocument();
+    expect(screen.getByTestId('designer-overlay-badge')).toBeInTheDocument();
+    expect(screen.getByTestId('designer-overlay-banner')).toBeInTheDocument();
     expect(screen.getByTestId('designer-save')).toBeInTheDocument();
     expect(screen.getByTestId('designer-revert')).toBeInTheDocument();
-    // Tenant mode locks the standard-owned report settings — lock chrome the read-only
+    // Overlay mode locks the standard-owned report settings — lock chrome the read-only
     // surface never renders — and a selected element becomes editable.
     expect(screen.getAllByTestId('locked-control').length).toBeGreaterThan(0);
 

@@ -171,16 +171,16 @@ describe('DesignerOutline', () => {
     expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' });
   });
 
-  it('renders no trash, tenant chip, or add-block affordance in read-only mode', () => {
+  it('renders no trash, overlay chip, or add-block affordance in read-only mode', () => {
     renderOutline();
 
     expect(screen.queryByRole('button', { name: 'designerDelete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'designerAddBlock' })).not.toBeInTheDocument();
-    expect(screen.queryByTestId('designer-outline-tenant-card-general')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('designer-outline-overlay-card-general')).not.toBeInTheDocument();
   });
 });
 
-// ─── Tenant overlay editing (slice B) ─────────────────────────────────────────
+// ─── Overlay editing (slice B) ─────────────────────────────────────────
 
 function makeEditing(overrides: Partial<DesignerEditing> = {}): DesignerEditing {
   return {
@@ -198,7 +198,7 @@ function makeEditing(overrides: Partial<DesignerEditing> = {}): DesignerEditing 
   };
 }
 
-describe('DesignerOutline — tenant overlay editing', () => {
+describe('DesignerOutline — overlay editing', () => {
   const onSelect = vi.fn();
   beforeEach(() => { vi.clearAllMocks(); });
 
@@ -220,12 +220,12 @@ describe('DesignerOutline — tenant overlay editing', () => {
     expect(editing.restore).toHaveBeenCalledWith('fld-serial');
   });
 
-  it('shows an amber T chip on a tenant-inserted row', () => {
+  it('shows an amber C chip on an overlay-inserted row', () => {
     const editing = makeEditing({ isOverlayInsert: (id) => id === 'card-general' });
     renderEditing(editing);
 
-    const chip = screen.getByTestId('designer-outline-tenant-card-general');
-    expect(chip).toHaveTextContent('T');
+    const chip = screen.getByTestId('designer-outline-overlay-card-general');
+    expect(chip).toHaveTextContent('C');
   });
 
   it('calls remove when a row trash is clicked', () => {
@@ -246,7 +246,7 @@ describe('DesignerOutline — tenant overlay editing', () => {
     expect(await screen.findByText('designerAddBlockNote')).toBeInTheDocument();
   });
 
-  it('is not draggable and shows the reorder-locked handle in tenant mode', () => {
+  it('is not draggable and shows the reorder-locked handle in overlay mode', () => {
     const editing = makeEditing();
     renderEditing(editing);
 

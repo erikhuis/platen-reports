@@ -5,7 +5,7 @@
  *
  * Read-only display rows (`PropRow`, `ItemList`, `ValueSourceRow`), the collapsed
  * "Advanced" accordion, and the editable controls (`EditTextInput`, `EditSeg`, …)
- * that both the tenant-overlay and standard-authoring bodies compose. Also the
+ * that both the overlay and standard-authoring bodies compose. Also the
  * designer-local grayscale tokens and the style-row metadata shared by the
  * read-only and editable Style sections.
  *

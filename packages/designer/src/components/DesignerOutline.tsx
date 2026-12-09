@@ -10,7 +10,7 @@
  * with one row per element — recursively, including keyValueGrid pairs and
  * table columns as selectable child rows (they carry their own ids, the public
  * overlay-anchor contract). Drag-reorder is unlocked only in standard mode
- * (`editing.reorder` present); in tenant / read-only mode the drag handle is
+ * (`editing.reorder` present); in overlay / read-only mode the drag handle is
  * disabled. Visual language per `docs/design_handoff_report_designer/README.md`.
  */
 
@@ -28,7 +28,7 @@ import {
 import { BODY_PSEUDO_ANCHOR, type ReportOverlayDoc } from '@platen-reports/model';
 import type { DesignerEditing, InsertTarget } from '@platen-reports/model';
 import {
-  MONO_FONT, SUPPRESSED_BADGE, TEAL, TEAL_BG, TEAL_RING, TENANT_BADGE,
+  MONO_FONT, SUPPRESSED_BADGE, TEAL, TEAL_BG, TEAL_RING, OVERLAY_BADGE,
   TYPE_ICONS, VisibleIfBadge,
 } from './designerConstants';
 import AddBlockDialog from './AddBlockDialog';
@@ -70,7 +70,7 @@ interface OutlineRowProps {
   visibleIf?: string;
   selected: boolean;
   onSelect: (id: string) => void;
-  /** Tenant-overlay editing gestures; undefined ⇒ read-only (slice A). */
+  /** Overlay editing gestures; undefined ⇒ read-only (slice A). */
   editing?: DesignerEditing;
   /** Sibling array this row lives in (drag-reorder target scope). */
   parentId: string;
@@ -96,7 +96,7 @@ function OutlineRow({
   const [over, setOver] = useState<'before' | 'after' | null>(null);
 
   const suppressed = editing?.isSuppressed(id) ?? false;
-  const tenant = editing?.isOverlayInsert(id) ?? false;
+  const isInsert = editing?.isOverlayInsert(id) ?? false;
   // Reorder is a standard-mode capability: unlocked only when `editing.reorder` exists.
   const canReorder = !!editing?.reorder;
   const canDrag = canReorder && !suppressed;
@@ -215,19 +215,19 @@ function OutlineRow({
           <EyeOff size={12} />
         </Box>
       )}
-      {tenant && (
+      {isInsert && (
         <Tooltip title={t('designerTenantInsertBadge')}>
           <Box
             component="span"
-            data-testid={`designer-outline-tenant-${id}`}
+            data-testid={`designer-outline-overlay-${id}`}
             aria-label={t('designerTenantInsertBadge')}
             sx={{
               flexShrink: 0, fontSize: 8, fontWeight: 700, fontFamily: MONO_FONT,
-              color: TENANT_BADGE.text, bgcolor: TENANT_BADGE.bg,
-              border: `1px solid ${TENANT_BADGE.border}`, borderRadius: '3px', px: '3px', lineHeight: 1.4,
+              color: OVERLAY_BADGE.text, bgcolor: OVERLAY_BADGE.bg,
+              border: `1px solid ${OVERLAY_BADGE.border}`, borderRadius: '3px', px: '3px', lineHeight: 1.4,
             }}
           >
-            T
+            C
           </Box>
         </Tooltip>
       )}
@@ -400,7 +400,7 @@ export interface DesignerOutlineProps {
   lang: DesignerLanguage;
   selectedId: string;
   onSelect: (id: string) => void;
-  /** Tenant-overlay editing gestures; undefined ⇒ read-only (slice A). */
+  /** Overlay editing gestures; undefined ⇒ read-only (slice A). */
   editing?: DesignerEditing;
   /** The current overlay, so the add-block dialog avoids pending insert-patch ids. */
   overlay?: ReportOverlayDoc;

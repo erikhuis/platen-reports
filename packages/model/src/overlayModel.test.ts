@@ -49,7 +49,7 @@ describe('overlayModel — merge preview', () => {
     expect(preview.meta.get('detail-text')?.suppressed).toBe(true);
     expect(preview.effectiveDoc.body!.some((n) => n.id === 'detail-text')).toBe(false);
 
-    // Insert landed at the end of body, marked as tenant, and setProps restyled it.
+    // Insert landed at the end of body, marked as an overlay insert, and setProps restyled it.
     const inserted = preview.displayDoc.body!.find((n) => n.id === 'txt-1');
     expect(inserted).toBeDefined();
     expect(preview.meta.get('txt-1')?.insertPatchId).toBe('ins-1');
@@ -318,7 +318,7 @@ describe('overlayModel — op compilation', () => {
     expect(overlay.insert![0]!.element.style).toBeUndefined();
   });
 
-  it('suppress ghosts standard elements; deleting a tenant insert removes the op instead', () => {
+  it('suppress ghosts standard elements; deleting an overlay insert removes the op instead', () => {
     let overlay = suppressElement(emptyOverlay(), new Map(), 'detail-text');
     expect(overlay.suppress).toEqual(['detail-text']);
     overlay = suppressElement(overlay, new Map(), 'detail-text');

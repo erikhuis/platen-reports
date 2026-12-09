@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * Issue #2163 — the "Add block" palette dialog (tenant-overlay editing, slice B).
+ * Issue #2163 — the "Add block" palette dialog (overlay editing, slice B).
  *
  * Lists the block palette; on pick it builds a minimal valid element skeleton with
- * a fresh id (via `nextId` against every known id) and compiles a tenant `insert`
+ * a fresh id (via `nextId` against every known id) and compiles an overlay `insert`
  * op through `editing.insert`. `pageNumber` is engine-limited to the page header and
  * footer, so it is disabled whenever the resolved insert target is the body.
  */
@@ -21,7 +21,7 @@ import {
   collectAllIds, nextId, type ReportOverlayDoc,
 } from '@platen-reports/model';
 import type { DesignerEditing, InsertTarget } from '@platen-reports/model';
-import { TENANT_BADGE, TYPE_ICONS } from './designerConstants';
+import { OVERLAY_BADGE, TYPE_ICONS } from './designerConstants';
 
 /** Palette order mirrors the design handoff (`report_designer/app.jsx` BLOCK_TYPES). */
 const PALETTE: ReportElementType[] = [
@@ -108,7 +108,7 @@ export default function AddBlockDialog({
         {t('designerAddBlock')}
       </DialogTitle>
       <DialogContent sx={{ pb: 2 }}>
-        <Typography sx={{ fontSize: 12, color: TENANT_BADGE.text, mb: 1.5 }}>
+        <Typography sx={{ fontSize: 12, color: OVERLAY_BADGE.text, mb: 1.5 }}>
           {t('designerAddBlockNote')}
         </Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>

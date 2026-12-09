@@ -22,7 +22,7 @@ import {
 } from '@platen-reports/model';
 import type { DesignerEditing } from '@platen-reports/model';
 import {
-  HOVER_RING, MONO_FONT, SELECTED_RING, SUPPRESSED_BADGE, TEAL, TENANT_BADGE,
+  HOVER_RING, MONO_FONT, SELECTED_RING, SUPPRESSED_BADGE, TEAL, OVERLAY_BADGE,
   VIOLET, VIOLET_BG, VIOLET_BORDER, VisibleIfBadge,
 } from './designerConstants';
 
@@ -47,7 +47,7 @@ interface RenderCtx {
   baseFontSize: number;
   /** Dotted path → field type from GET /reports/{key}/fields (best-effort, may be absent). */
   fieldTypes?: Map<string, string>;
-  /** Tenant-overlay editing gestures; undefined ⇒ read-only (slice A). */
+  /** Overlay editing gestures; undefined ⇒ read-only (slice A). */
   editing?: DesignerEditing;
 }
 
@@ -135,9 +135,9 @@ function MetaChip({ children }: { children: ReactNode }) {
   );
 }
 
-// ─── Overlay badges (tenant-overlay editing) ──────────────────────────────────
+// ─── Overlay badges (overlay editing) ──────────────────────────────────
 
-/** Small text badge (SUPPRESSED / TENANT) shown on canvas elements in overlay mode. */
+/** Small text badge (SUPPRESSED / CUSTOM) shown on canvas elements in overlay mode. */
 function OverlayBadge({ label, tone }: { label: string; tone: { text: string; bg: string; border: string } }) {
   return (
     <Box
@@ -162,7 +162,7 @@ interface SelectableProps {
   selected: boolean;
   onSelect: (id: string) => void;
   sx?: CSSProperties;
-  /** Absolute top-left overlay badges (SUPPRESSED / TENANT), placed under the type tag. */
+  /** Absolute top-left overlay badges (SUPPRESSED / CUSTOM), placed under the type tag. */
   overlayBadges?: ReactNode;
   children: ReactNode;
 }
@@ -394,18 +394,18 @@ function CanvasElement({ node, ctx }: { node: ReportElementNode; ctx: RenderCtx 
   const st = node.style;
 
   const suppressed = editing?.isSuppressed(node.id) ?? false;
-  const tenant = editing?.isOverlayInsert(node.id) ?? false;
-  const overlayBadges = suppressed || tenant ? (
+  const isInsert = editing?.isOverlayInsert(node.id) ?? false;
+  const overlayBadges = suppressed || isInsert ? (
     <>
       {suppressed && <OverlayBadge label={t('designerSuppressedBadge')} tone={SUPPRESSED_BADGE} />}
-      {tenant && <OverlayBadge label={t('designerTenantInsertBadge')} tone={TENANT_BADGE} />}
+      {isInsert && <OverlayBadge label={t('designerTenantInsertBadge')} tone={OVERLAY_BADGE} />}
     </>
   ) : undefined;
   const overlaySx: CSSProperties = {
     opacity: suppressed ? 0.35 : undefined,
     filter: suppressed ? 'grayscale(1)' : undefined,
-    outline: tenant ? `1.5px dashed ${TENANT_BADGE.text}` : undefined,
-    outlineOffset: tenant ? 2 : undefined,
+    outline: isInsert ? `1.5px dashed ${OVERLAY_BADGE.text}` : undefined,
+    outlineOffset: isInsert ? 2 : undefined,
   };
 
   const wrap = (inner: ReactNode, extraSx?: CSSProperties) => (
@@ -524,7 +524,7 @@ export interface DesignerCanvasProps {
   scale: number;
   /** Dotted path → field type map (from GET /reports/{key}/fields), for chip tooltips. */
   fieldTypes?: Map<string, string>;
-  /** Tenant-overlay editing gestures; undefined ⇒ read-only (slice A). */
+  /** Overlay editing gestures; undefined ⇒ read-only (slice A). */
   editing?: DesignerEditing;
 }
 

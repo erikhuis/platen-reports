@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Editable per-type inspector bodies (tenant overlay + standard authoring).
+ * Editable per-type inspector bodies (overlay + standard authoring).
  *
  * One `Edit*Body` per element type, plus the sub-selection bodies (table column,
  * key/value pair) and the `EditElementBody` dispatcher. Every control routes through
@@ -109,8 +109,8 @@ function EditImageBody({ element, id, editing }: {
   element: Extract<ReportElementNode, { type: 'image' }>; id: string; editing: DesignerEditing;
 }) {
   const t = useDesignerT();
-  // Editable when the structure is unlocked: tenant inserts (tenant mode) OR any element in
-  // standard authoring. The standard owns a pre-existing image's source only in tenant mode.
+  // Editable when the structure is unlocked: overlay inserts (overlay mode) OR any element in
+  // standard authoring. The standard owns a pre-existing image's source only in overlay mode.
   const canEditSource = canEditStructureOf(editing, id);
   // Editable images: source is a fixed choice — the renderer only supports 'tenantLogo'.
   // A single-option Select signals that constraint instead of inviting a free-text value.
