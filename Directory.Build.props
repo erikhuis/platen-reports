@@ -15,7 +15,10 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- net10.0 (LTS) and net11.0 (STS, GA 2026-11). Both are built, tested
+         and packed, so a host on either runtime gets an assembly compiled for
+         it. Drop net10.0 when it leaves support (2028-11). -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -31,7 +31,10 @@
     <!-- TestServer, so the endpoint tests run over a real request pipeline rather than
          calling the route handlers directly. Not in the ASP.NET Core shared framework;
          referenced directly rather than pulled in transitively via Mvc.Testing. -->
-    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.7" />
+    <!-- Matched to the shared framework of each target: TestHost is compiled against
+         Microsoft.AspNetCore.App and must not run against an older or newer one. -->
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.7" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
 
 </Project>
