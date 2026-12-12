@@ -13,6 +13,13 @@
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
   </ItemGroup>
 
+  <!-- The .NET 11 SDK adds System.Net.Http.Json to the implicit usings; .NET 10 does
+       not. A per-file using is then unnecessary on net11.0 (IDE0005, an error here), so
+       it is supplied for net10.0 only. Remove with the net10.0 target. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Using Include="System.Net.Http.Json" />
+  </ItemGroup>
+
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
