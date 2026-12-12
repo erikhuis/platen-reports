@@ -174,6 +174,10 @@ The renderer never fails a print for content reasons: a bad template prints a pl
 failing `visibleIf` hides its element, an unreadable image draws nothing, and content taller
 than a page is clipped with a logged warning.
 
+Because an unreadable image is dropped rather than reported, a host that takes image uploads
+should check them when they arrive: `PdfImageSupport.CanDecode(bytes)` answers with the
+renderer's own decoder (CMYK JPEGs and 16-bit PNGs, for instance, are refused).
+
 **Not AOT-compatible.** `PlatenReports.Core`'s `ReportDataTreeBuilder` and
 `ReportFieldDescriber` are reflection-based, so the packages do not claim
 `IsAotCompatible`. Trimmed or Native AOT hosts are not supported.
