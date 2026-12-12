@@ -48,7 +48,7 @@ function makeEditing(overrides: Partial<DesignerEditing> = {}): DesignerEditing 
 describe('AddBlockDialog', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it('shows the tenant-insert note', () => {
+  it('shows the overlay-insert note', () => {
     render(
       <AddBlockDialog
         open onClose={vi.fn()} target={bodyTarget} editing={makeEditing()} doc={doc}

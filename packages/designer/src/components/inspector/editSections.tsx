@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * Editable shared sections (tenant overlay + standard authoring).
+ * Editable shared sections (overlay + standard authoring).
  *
  * Rendered only when a `DesignerEditing` contract is threaded in. Allowlisted props
  * (overlayModel.isAllowedSetProp) become inputs that compile to setProps ops (or, for
- * tenant inserts, direct payload edits). Non-allowlisted structure is locked at 55%
- * opacity with a lock note; a tenant insert unlocks its own structural fields.
+ * overlay inserts, direct payload edits). Non-allowlisted structure is locked at 55%
+ * opacity with a lock note; an overlay insert unlocks its own structural fields.
  *
  * Internal to `inspector/` — the folder's entry point is `DesignerInspector.tsx`.
  */
@@ -35,8 +35,8 @@ import {
 /**
  * Whether STRUCTURAL fields (table bind, field/value path, totals editors, keyValueGrid
  * columns) are editable for this id. Standard mode: `canEditStructure` is always true.
- * Tenant mode: no `canEditStructure` is threaded, so we fall back to the tenant-insert
- * rule (only tenant inserts unlock their own structure). See DesignerEditing.
+ * Overlay mode: no `canEditStructure` is threaded, so we fall back to the overlay-insert
+ * rule (only overlay inserts unlock their own structure). See DesignerEditing.
  */
 export function canEditStructureOf(editing: DesignerEditing, id: string): boolean {
   return (editing.canEditStructure ?? editing.isOverlayInsert)(id);
@@ -152,7 +152,7 @@ export function EditVisibilityAdv({ element, id, editing }: { element: ReportEle
 
 /**
  * Field | Template value source; the bound path is locked on standard elements in
- * tenant mode, and unlocked in standard mode (`canEditStructure`).
+ * overlay mode, and unlocked in standard mode (`canEditStructure`).
  */
 export function EditValueSource({ node, id, lang, editing, pathOptions }: {
   node: TableColumnNode | KeyValuePairNode;
@@ -180,7 +180,7 @@ export function EditValueSource({ node, id, lang, editing, pathOptions }: {
  * Standard-mode editor for a table's `totals[]` / `groupTotals[]`: each entry is a
  * column select + Sum/Count seg + optional format + remove; an "Add total" pill
  * appends a new entry. Committed as a direct doc edit through `setProp` (empty list
- * elides the property). Rendered only behind the `canEditStructure` gate — tenant
+ * elides the property). Rendered only behind the `canEditStructure` gate — overlay
  * mode keeps the locked read-only `TotalsList`.
  */
 export function EditTotalsEditor({ list, columns, id, prop, editing, lang, addTestId }: {
@@ -239,7 +239,7 @@ export function EditTotalsEditor({ list, columns, id, prop, editing, lang, addTe
 }
 
 /**
- * Insert a fresh sub-node (table column or grid pair) as a tenant insert, then select it.
+ * Insert a fresh sub-node (table column or grid pair) as an overlay insert, then select it.
  * Anchors `after` the last existing sub-node; falls back to `appendInto` the owner when the
  * list is empty (server-parity target). `section` is only consulted for the pageNumber
  * palette lock, so a column/pair insert can safely pass 'body'.

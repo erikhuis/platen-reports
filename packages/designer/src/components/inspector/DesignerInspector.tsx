@@ -28,7 +28,7 @@ import {
 import type { ReportOverlayDoc } from '@platen-reports/model';
 import type { DesignerEditing } from '@platen-reports/model';
 import {
-  MONO_FONT as MONO, TEAL, TENANT_BADGE, TYPE_ICONS,
+  MONO_FONT as MONO, TEAL, OVERLAY_BADGE, TYPE_ICONS,
 } from '../designerConstants';
 import { INK, LockedControl, MUTE } from './primitives';
 import { ElementBody, PairBody, ReportSettingsBody, TableColumnBody } from './readOnlySections';
@@ -42,7 +42,7 @@ export interface DesignerInspectorProps {
   /** Dotted path → field type map (from GET /reports/{key}/fields), for value-row suffixes. */
   fieldTypes?: Map<string, string>;
   /**
-   * Tenant-overlay editing contract. When omitted the inspector is read-only (slice A);
+   * Overlay editing contract. When omitted the inspector is read-only (slice A);
    * when present, allowlisted props become editable and compile to overlay ops.
    */
   editing?: DesignerEditing;
@@ -71,7 +71,7 @@ export default function DesignerInspector({ doc, lang, selectedId, fieldTypes, e
     icon = <Settings size={16} />;
     label = t('designerTypeReportSettings');
     headerId = doc.key;
-    // Standard mode (editing.settings present) → fully editable settings. Tenant mode
+    // Standard mode (editing.settings present) → fully editable settings. Overlay mode
     // keeps the structure locked read-only; slice-A read-only when no editing at all.
     body = editing?.settings
       ? <EditReportSettingsBody doc={doc} lang={lang} settings={editing.settings} />
@@ -113,7 +113,7 @@ export default function DesignerInspector({ doc, lang, selectedId, fieldTypes, e
 
   return (
     <Box data-testid="designer-inspector" sx={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Header: type icon · type label · (TENANT badge) · element id right-aligned mono */}
+      {/* Header: type icon · type label · (CUSTOM badge) · element id right-aligned mono */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
         <Box component="span" sx={{ color: TEAL, display: 'flex', flexShrink: 0 }}>{icon}</Box>
         <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: INK }} data-testid="inspector-type-label">
@@ -122,10 +122,10 @@ export default function DesignerInspector({ doc, lang, selectedId, fieldTypes, e
         {isInsert && (
           <Box
             component="span"
-            data-testid="inspector-tenant-badge"
+            data-testid="inspector-overlay-badge"
             sx={{
-              fontSize: 9, fontWeight: 700, color: TENANT_BADGE.text, bgcolor: TENANT_BADGE.bg,
-              border: `1px solid ${TENANT_BADGE.border}`, borderRadius: '999px', px: 0.875, py: 0.125,
+              fontSize: 9, fontWeight: 700, color: OVERLAY_BADGE.text, bgcolor: OVERLAY_BADGE.bg,
+              border: `1px solid ${OVERLAY_BADGE.border}`, borderRadius: '999px', px: 0.875, py: 0.125,
             }}
           >
             {t('designerTenantInsertBadge')}
@@ -141,7 +141,7 @@ export default function DesignerInspector({ doc, lang, selectedId, fieldTypes, e
         {body}
       </Box>
 
-      {/* Pinned footer note: the override-dot legend (+ tenant sentence in overlay mode only). */}
+      {/* Pinned footer note: the override-dot legend (+ overlay sentence in overlay mode only). */}
       <Box sx={{ mt: 'auto', mx: 2, py: 1.75, borderTop: '1px dashed', borderColor: 'divider', display: 'flex', gap: 0.75, alignItems: 'flex-start' }}>
         <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: TEAL, mt: '5px', flexShrink: 0 }} />
         <Typography sx={{ fontSize: 11.5, color: MUTE, lineHeight: 1.5 }}>

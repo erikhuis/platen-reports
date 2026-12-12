@@ -166,7 +166,7 @@ describe('DesignerJsonPanel', () => {
   });
 
   // Regression: `tab` was seeded from `overlayJson !== undefined` only once, on mount. The shell
-  // keeps this component mounted across a tenant/standard authoring toggle (same JSX position in
+  // keeps this component mounted across an overlay/definition authoring toggle (same JSX position in
   // the tree), so `overlayJson` can flip to/from undefined without a remount — and `tab` used to
   // keep pointing at 'overlay' after that tab stopped rendering: the panel went blank (activeJson
   // fell back to '') and MUI's Tabs got a `value` matching no child Tab.
@@ -181,7 +181,7 @@ describe('DesignerJsonPanel', () => {
     expect(screen.getByRole('tab', { name: 'Overlay' })).toBeInTheDocument();
 
     // Same component instance, only the prop changes — mirrors DesignerShell toggling
-    // authoring mode from tenant to standard.
+    // authoring mode from overlay to definition.
     rerender(
       <DesignerJsonPanel standardJson={standardJson} effectiveJson={effectiveJson} selectedId={REPORT_SETTINGS_ID} />,
     );

@@ -12,7 +12,7 @@
  * The AppShell-undoing `m: -3` / `calc(100vh - 48px)` frame stays at route level —
  * it is a fact about the host's layout, not about the designer.
  *
- * Slice A (#2162) built the read-only surface; slice B (#2163) added tenant-overlay
+ * Slice A (#2162) built the read-only surface; slice B (#2163) added overlay
  * editing (every gesture compiles to suppress / insert / setProps ops); #2164 added
  * full standard-definition authoring. Layout + tokens per
  * `docs/design_handoff_report_designer/README.md`.
@@ -40,7 +40,7 @@ import DesignerJsonPanel from './DesignerJsonPanel';
 import DesignerPreviewTab from './DesignerPreviewTab';
 import ExportDialog from './ExportDialog';
 import {
-  MONO_FONT, STANDARD_BADGE_VIOLET, TENANT_BADGE, VIOLET_BG, VIOLET_BORDER,
+  MONO_FONT, STANDARD_BADGE_VIOLET, OVERLAY_BADGE, VIOLET_BG, VIOLET_BORDER,
 } from './designerConstants';
 import { useOverlayEditing } from '../useOverlayEditing';
 import { useStandardEditing } from '../useStandardEditing';
@@ -109,9 +109,9 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
   const [selectedId, setSelectedId] = useState<string>(REPORT_SETTINGS_ID);
   const [lang, setLang] = useState<DesignerLanguage>('en');
   const [mode, setMode] = useState<DesignerMode>('design');
-  // Which editing surface a permitted user is in: tenant overlay (default) or full
+  // Which editing surface a permitted user is in: overlay (default) or full
   // standard-definition authoring (#2164). Read-only users have neither.
-  const [authoring, setAuthoring] = useState<'tenant' | 'standard'>('tenant');
+  const [authoring, setAuthoring] = useState<'overlay' | 'definition'>('overlay');
   const [jsonDock, setJsonDock] = useState<JsonDock>('right');
   const [autoHideToast, setAutoHideToast] = useState(false);
   const [warningsAnchor, setWarningsAnchor] = useState<HTMLElement | null>(null);
@@ -133,10 +133,10 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
   });
   const standardState = useStandardEditing(data.standardDoc);
 
-  const tenantMode = canEdit && authoring === 'tenant';
-  const standardMode = canEdit && authoring === 'standard';
-  const editing = standardMode ? standardState.editing : tenantMode ? overlayState.editing : undefined;
-  const doc = standardMode ? standardState.doc : tenantMode ? overlayState.displayDoc : data.effectiveDoc;
+  const overlayMode = canEdit && authoring === 'overlay';
+  const standardMode = canEdit && authoring === 'definition';
+  const editing = standardMode ? standardState.editing : overlayMode ? overlayState.editing : undefined;
+  const doc = standardMode ? standardState.doc : overlayMode ? overlayState.displayDoc : data.effectiveDoc;
 
   // Canvas scale from the center column width: clamp(0.35, (w − 48) / 620, 1).
   const centerRef = useRef<HTMLDivElement | null>(null);
@@ -204,8 +204,8 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
     <DesignerJsonPanel
       standardJson={data.standardJson}
       // Standard mode edits the definition itself — the "effective" tab shows the live draft.
-      effectiveJson={standardMode ? standardState.definitionJson : tenantMode ? overlayState.effectiveJson : data.effectiveJson}
-      overlayJson={tenantMode ? overlayState.overlayJson : undefined}
+      effectiveJson={standardMode ? standardState.definitionJson : overlayMode ? overlayState.effectiveJson : data.effectiveJson}
+      overlayJson={overlayMode ? overlayState.overlayJson : undefined}
       selectedId={selectedId}
     />
   );
@@ -242,7 +242,7 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
                 </Typography>
                 {r.overlayEnabled ? (
                   <Chip label={t('designerCustomizedBadge')} size="small"
-                    sx={{ height: 16, fontSize: 9, fontWeight: 700, color: TENANT_BADGE.text, bgcolor: TENANT_BADGE.bg, border: `1px solid ${TENANT_BADGE.border}` }} />
+                    sx={{ height: 16, fontSize: 9, fontWeight: 700, color: OVERLAY_BADGE.text, bgcolor: OVERLAY_BADGE.bg, border: `1px solid ${OVERLAY_BADGE.border}` }} />
                 ) : (
                   <Chip label={t('designerStandardBadge')} size="small"
                     sx={{ height: 16, fontSize: 9, fontWeight: 700, color: STANDARD_BADGE_VIOLET, bgcolor: VIOLET_BG, border: `1px solid ${VIOLET_BORDER}` }} />
@@ -252,24 +252,24 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
           ))}
         </Select>
 
-        {/* Edit-mode selector (permitted users): tenant overlay vs standard authoring. */}
+        {/* Edit-mode selector (permitted users): overlay vs standard authoring. */}
         {canEdit && (
           <ToggleButtonGroup
             size="small" exclusive value={authoring}
-            onChange={(_, v: 'tenant' | 'standard' | null) => { if (v) setAuthoring(v); }}
+            onChange={(_, v: 'overlay' | 'definition' | null) => { if (v) setAuthoring(v); }}
             aria-label={t('designerAuthoringSeg')} data-testid="designer-authoring-seg"
           >
-            <ToggleButton value="tenant" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringTenant')}</ToggleButton>
-            <ToggleButton value="standard" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringStandard')}</ToggleButton>
+            <ToggleButton value="overlay" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringTenant')}</ToggleButton>
+            <ToggleButton value="definition" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringStandard')}</ToggleButton>
           </ToggleButtonGroup>
         )}
 
-        {tenantMode && (
+        {overlayMode && (
           <Chip
             label={t('designerTenantOverlayBadge')}
             size="small"
-            data-testid="designer-tenant-badge"
-            sx={{ height: 22, fontSize: 10, fontWeight: 700, color: TENANT_BADGE.text, bgcolor: TENANT_BADGE.bg, border: `1px solid ${TENANT_BADGE.border}` }}
+            data-testid="designer-overlay-badge"
+            sx={{ height: 22, fontSize: 10, fontWeight: 700, color: OVERLAY_BADGE.text, bgcolor: OVERLAY_BADGE.bg, border: `1px solid ${OVERLAY_BADGE.border}` }}
           />
         )}
         {standardMode && (
@@ -283,8 +283,8 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
 
         <Box sx={{ flexGrow: 1 }} />
 
-        {/* Warnings & problems pills (tenant mode). */}
-        {tenantMode && overlayState.problems.length > 0 && (
+        {/* Warnings & problems pills (overlay mode). */}
+        {overlayMode && overlayState.problems.length > 0 && (
           <Chip
             icon={<AlertTriangle size={14} />}
             label={t('designerProblemsPill', { count: overlayState.problems.length })}
@@ -293,14 +293,14 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
             data-testid="designer-problems-pill"
           />
         )}
-        {tenantMode && overlayState.warnings.length > 0 && (
+        {overlayMode && overlayState.warnings.length > 0 && (
           <Chip
             icon={<AlertTriangle size={14} />}
             label={t('designerWarningsPill', { count: overlayState.warnings.length })}
             size="small"
             onClick={(e) => setWarningsAnchor(e.currentTarget)}
             data-testid="designer-warnings-pill"
-            sx={{ color: TENANT_BADGE.text, bgcolor: TENANT_BADGE.bg, border: `1px solid ${TENANT_BADGE.border}` }}
+            sx={{ color: OVERLAY_BADGE.text, bgcolor: OVERLAY_BADGE.bg, border: `1px solid ${OVERLAY_BADGE.border}` }}
           />
         )}
         {standardMode && standardState.problems.length > 0 && (
@@ -350,8 +350,8 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
         </ToggleButtonGroup>
         <Braces size={14} style={{ color: '#94A3B8' }} />
 
-        {/* Save / Revert (tenant mode). */}
-        {tenantMode && (
+        {/* Save / Revert (overlay mode). */}
+        {overlayMode && (
           <>
             <Button
               size="small" color="error" variant="text" startIcon={<Trash2 size={15} />}
@@ -383,10 +383,10 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
         )}
       </Box>
 
-      {/* Tenant explainer banner (+ baseVersion drift). */}
-      {tenantMode && (
-        <Alert severity="warning" icon={false} data-testid="designer-tenant-banner"
-          sx={{ borderRadius: 0, py: 0.25, fontSize: 12, bgcolor: TENANT_BADGE.bg, color: TENANT_BADGE.text }}>
+      {/* Overlay explainer banner (+ baseVersion drift). */}
+      {overlayMode && (
+        <Alert severity="warning" icon={false} data-testid="designer-overlay-banner"
+          sx={{ borderRadius: 0, py: 0.25, fontSize: 12, bgcolor: OVERLAY_BADGE.bg, color: OVERLAY_BADGE.text }}>
           {t('designerTenantBanner', { title: report?.title ?? reportKey, version: report?.version ?? '' })}
           {overlayState.baseVersionOutdated && ` ${t('designerBaseVersionDrift')}`}
         </Alert>
@@ -412,7 +412,7 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
           {jsonDock === 'left' && jsonPanel}
           <Box sx={{ width: OUTLINE_WIDTH, flexShrink: 0, overflow: 'auto', bgcolor: 'background.paper', borderRight: 1, borderColor: 'divider' }}>
             <DesignerOutline doc={doc} lang={lang} selectedId={selectedId} onSelect={setSelectedId}
-              editing={editing} overlay={tenantMode ? overlayState.overlay : undefined} />
+              editing={editing} overlay={overlayMode ? overlayState.overlay : undefined} />
           </Box>
           {/* Issue #2200 — the ResizeObserver that drives the canvas `scale` must measure a
               NON-scrolling box. When it watched the scroll container itself, adding a table made
@@ -429,7 +429,7 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
           </Box>
           <Box sx={{ width: INSPECTOR_WIDTH, flexShrink: 0, overflow: 'auto', bgcolor: 'background.paper', borderLeft: 1, borderColor: 'divider' }}>
             <DesignerInspector doc={doc} lang={lang} selectedId={selectedId} fieldTypes={data.fieldTypes} editing={editing}
-              overlay={tenantMode ? overlayState.overlay : undefined} onSelect={setSelectedId} />
+              overlay={overlayMode ? overlayState.overlay : undefined} onSelect={setSelectedId} />
           </Box>
           {jsonDock === 'right' && jsonPanel}
         </Box>
