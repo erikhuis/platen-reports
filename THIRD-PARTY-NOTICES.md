@@ -63,12 +63,40 @@ the non-goals in the README.
 
 ## PDFsharp
 
-- **Purpose:** PDF output primitives for the layout engine.
-- **Version at extraction:** not yet referenced — planned replacement for the
-  original renderer.
-- **Licence:** MIT License
+- **Purpose:** PDF output primitives (text, fills, images, links, font embedding) under
+  `PlatenReports.Pdf`'s own layout engine. Only `PlatenReports.Pdf/Backend` touches it.
+- **Version:** **6.2.4, pinned exactly** (`[6.2.4]` in `Directory.Packages.props`).
+- **Licence:** MIT License — **for 6.2.4 and earlier only.** empira relicensed PDFsharp to
+  **AGPL-3.0-only** from 6.5.0 and 7.0.0-preview-2 (October 2026). Those versions must not be
+  taken: accepting an upgrade past 6.2.4 would put an AGPL component in every adopter's
+  dependency tree. A replacement for the pinned version goes behind the same internal
+  drawing seam (`IPdfCanvas`/`ITextMeasurer`), not through a version bump.
 - **Upstream:** https://github.com/empira/PDFsharp
-- **Licence text:** https://github.com/empira/PDFsharp/blob/master/LICENSE.md
+- **Licence text (6.2.4):** https://github.com/empira/PDFsharp/blob/v6.2.4/LICENSE.md
+
+## System.Security.Cryptography.Pkcs
+
+- **Purpose:** none of ours — a transitive dependency of PDFsharp (digital signatures, which
+  Platen Reports never uses). Pinned to 10.0.16 through central transitive pinning because
+  the 8.0.1 floor PDFsharp declares carries published advisories (GHSA-2fmv-rv2c-59x7,
+  GHSA-846f-f764-76mx).
+- **Licence:** MIT License
+- **Upstream:** https://github.com/dotnet/runtime
+- **Licence text:** https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+
+## Lato (font)
+
+- **Purpose:** the typeface `PlatenReports.Pdf` sets every report in — Regular, Italic,
+  Semibold and Semibold Italic, embedded in the assembly so output does not depend on the
+  fonts a host has installed. Subsets are embedded in each generated PDF.
+- **Version:** 2.015 (2015-08-06). Obtained from the `lato-font` 3.0.0 npm package's WOFF files
+  and unwrapped losslessly to TrueType (WOFF 1.0 is a compressed container around the same
+  sfnt tables; no glyph, metric or name-table change).
+- **Licence:** SIL Open Font License 1.1, with Reserved Font Name "Lato". The OFL permits
+  bundling with software under any licence; the font itself stays under the OFL. Text ships
+  in the package as `licenses/Lato-OFL.txt` and in the repository at
+  `src/PlatenReports.Pdf/Fonts/OFL.txt`.
+- **Upstream:** https://www.latofonts.com/ · https://github.com/latofonts/lato-source
 
 ---
 

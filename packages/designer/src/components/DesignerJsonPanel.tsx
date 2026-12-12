@@ -82,20 +82,20 @@ export interface DesignerJsonPanelProps {
   standardJson: string;
   effectiveJson: string;
   selectedId: string;
-  /** Issue #2163 — the tenant overlay patch document; when set, an Overlay tab appears. */
+  /** Issue #2163 — the overlay patch document; when set, an Overlay tab appears. */
   overlayJson?: string;
 }
 
 export default function DesignerJsonPanel({ standardJson, effectiveJson, selectedId, overlayJson }: DesignerJsonPanelProps) {
   const t = useDesignerT();
   const hasOverlayTab = overlayJson !== undefined;
-  // In tenant mode the Overlay patch is the thing being edited, so it leads; otherwise
+  // In overlay mode the Overlay patch is the thing being edited, so it leads; otherwise
   // the canvas/outline render the effective document, so it is the default view.
   const [tab, setTab] = useState<JsonTab>(hasOverlayTab ? 'overlay' : 'effective');
   const [copied, setCopied] = useState(false);
 
   // Resync when the Overlay tab appears or disappears — the shell keeps this component mounted
-  // across a tenant/standard authoring toggle (same position in the tree), so without this
+  // across an overlay/definition authoring toggle (same position in the tree), so without this
   // `tab` could keep pointing at 'overlay' after the tab itself stops rendering: the JSON pane
   // goes blank (activeJson falls to '' since overlayJson is now undefined) and MUI's Tabs gets a
   // `value` matching no child Tab.

@@ -250,7 +250,7 @@ describe('DesignerCanvas', () => {
   });
 });
 
-// ─── Tenant overlay editing (slice B) ─────────────────────────────────────────
+// ─── Overlay editing (slice B) ─────────────────────────────────────────
 
 function makeEditing(overrides: Partial<DesignerEditing> = {}): DesignerEditing {
   return {
@@ -268,7 +268,7 @@ function makeEditing(overrides: Partial<DesignerEditing> = {}): DesignerEditing 
   };
 }
 
-describe('DesignerCanvas — tenant overlay editing', () => {
+describe('DesignerCanvas — overlay editing', () => {
   const onSelect = vi.fn();
   beforeEach(() => { vi.clearAllMocks(); });
 
@@ -284,7 +284,7 @@ describe('DesignerCanvas — tenant overlay editing', () => {
     expect(within(field).getByText('designerSuppressedBadge')).toBeInTheDocument();
   });
 
-  it('outlines a tenant insert with a dashed amber border + a TENANT badge', () => {
+  it('outlines an overlay insert with a dashed amber border + a CUSTOM badge', () => {
     const editing = makeEditing({ isOverlayInsert: (id) => id === 'fld-serial' });
     render(
       <DesignerCanvas doc={doc} lang="en" selectedId={REPORT_SETTINGS_ID} onSelect={onSelect} scale={1} editing={editing} />,

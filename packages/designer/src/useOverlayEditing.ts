@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Issue #2163 — owns tenant-overlay editing state for the designer shell: the overlay
+ * Issue #2163 — owns overlay editing state for the designer shell: the overlay
  * document, the live client merge preview (`mergePreview`), the `DesignerEditing`
  * context handed to the panels, and the save flow (validate → PUT → re-fetch to sync
  * the server-stamped `baseVersion`). Read-only callers (permission gate) never
@@ -126,7 +126,7 @@ export function useOverlayEditing({
     isOverlayInsert: (id) => Boolean(stateRef.current.preview.meta.get(id)?.insertPatchId),
     isSuppressed: (id) => Boolean(stateRef.current.preview.meta.get(id)?.suppressed),
     touchedProps: (id) => stateRef.current.preview.meta.get(id)?.touchedProps ?? EMPTY_SET,
-    // Tenant mode locks structure the standard owns — only tenant inserts are structural.
+    // Overlay mode locks structure the standard owns — only overlay inserts are structural.
     canEditStructure: (id) => Boolean(stateRef.current.preview.meta.get(id)?.insertPatchId),
     setProp: (id, prop, value, def) =>
       setOverlay((o) => setElementProp(o, stateRef.current.preview.meta, id, prop, value, def)),
