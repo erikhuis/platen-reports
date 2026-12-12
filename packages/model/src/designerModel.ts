@@ -211,6 +211,16 @@ export function resolveLocalized(value: LocalizedTextValue | undefined, lang: st
 }
 
 /**
+ * Designer languages a translated text has no (non-blank) entry for. A plain string is
+ * language-neutral (e.g. a template or a code) and never reports missing translations; only a
+ * locale map that covers some languages but not all of them does. Unset ⇒ [].
+ */
+export function missingTranslations(value: LocalizedTextValue | undefined): DesignerLanguage[] {
+  if (value == null || typeof value === 'string') return [];
+  return DESIGNER_LANGUAGES.filter((lang) => (value[lang] ?? '').trim() === '');
+}
+
+/**
  * Defaults metadata per element type (mirrors the parser/QuestPDF defaults, documented
  * in the design handoff `report_designer/data.js`). A property equal to its default is
  * omitted from the JSON and displayed un-highlighted; the inspector's Advanced badges

@@ -157,6 +157,7 @@
   "designerStyleAlign": "Alineación",
   "designerStyleBold": "Negrita",
   "designerStyleItalic": "Cursiva",
+  "designerMissingTranslations": "Falta traducción: {langs}",
   "designerSuppressedBadge": "OCULTADO",
   "designerTenantBanner": "Personalizando {title} v{version}. Los cambios se guardan como una superposición de personalización; el informe estándar no cambia.",
   "designerTenantInsertBadge": "PROPIO",

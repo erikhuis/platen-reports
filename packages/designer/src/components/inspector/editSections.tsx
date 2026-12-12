@@ -29,7 +29,7 @@ import { MONO_FONT as MONO } from '../designerConstants';
 import LangText from '../../LangText';
 import {
   AddItemButton, AdvSection, EditColorInput, EditFieldRow, EditNumberInput, EditPathInput, EditSeg,
-  EditTextInput, EditToggle, LockedControl, MUTE, NoteText, STYLE_KEYS, asRecord,
+  EditTextInput, EditToggle, type PathOption, LockedControl, MUTE, NoteText, STYLE_KEYS, asRecord,
 } from './primitives';
 
 /**
@@ -159,7 +159,7 @@ export function EditValueSource({ node, id, lang, editing, pathOptions }: {
   id: string;
   lang: DesignerLanguage;
   editing: DesignerEditing;
-  pathOptions?: string[];
+  pathOptions?: PathOption[];
 }) {
   const t = useDesignerT();
   const canEdit = canEditStructureOf(editing, id);
@@ -262,4 +262,34 @@ export function addSubNode(args: {
     : { anchor: ownerId, position: 'appendInto', section: 'body' };
   const insertedId = editing.insert(build(newId), target);
   onSelect?.(insertedId);
+}
+
+/**
+ * Append a new pair to a keyValueGrid, or a new column to a table, and select it. Shared by
+ * the inspector's "Add field" / "Add column" buttons and the outline row's inline +, so both
+ * entry points build the same skeleton.
+ */
+export function addItemTo(args: {
+  editing: DesignerEditing;
+  doc: ReportDefinitionDoc;
+  overlay: ReportOverlayDoc | undefined;
+  owner: ReportElementNode;
+  onSelect?: (id: string) => void;
+}): void {
+  const { editing, doc, overlay, owner, onSelect } = args;
+  if (owner.type === 'keyValueGrid') {
+    addSubNode({
+      editing, doc, overlay, ownerId: owner.id, prefix: 'kvp',
+      existingIds: owner.pairs.map((p) => p.id),
+      build: (id) => ({ id, label: { en: 'Label' }, path: '' }),
+      onSelect,
+    });
+  } else if (owner.type === 'table') {
+    addSubNode({
+      editing, doc, overlay, ownerId: owner.id, prefix: 'col',
+      existingIds: owner.columns.map((c) => c.id),
+      build: (id) => ({ id, header: { en: 'Column' }, path: '' }),
+      onSelect,
+    });
+  }
 }

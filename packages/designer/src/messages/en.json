@@ -157,6 +157,7 @@
   "designerStyleAlign": "Alignment",
   "designerStyleBold": "Bold",
   "designerStyleItalic": "Italic",
+  "designerMissingTranslations": "Missing translation: {langs}",
   "designerSuppressedBadge": "SUPPRESSED",
   "designerTenantBanner": "Customizing {title} v{version}. Changes are saved as a customization overlay; the standard report is unchanged.",
   "designerTenantInsertBadge": "CUSTOM",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countChangedProps, ELEMENT_DEFAULTS, findJsonObjectRange, findSelection,
-  resolveLocalized, walkElements, type ReportDefinitionDoc,
+  missingTranslations, resolveLocalized, walkElements, type ReportDefinitionDoc,
 } from './designerModel';
 
 const doc: ReportDefinitionDoc = {
@@ -94,5 +94,17 @@ describe('designerModel', () => {
     expect(range2).not.toBeNull();
     const slice2 = json.slice(range2!.from, range2!.to);
     expect(JSON.parse(slice2)).toEqual({ id: 'note2', type: 'text', text: 'Opening { only' });
+  });
+});
+
+describe('missingTranslations', () => {
+  it('treats unset and plain strings as language-neutral', () => {
+    expect(missingTranslations(undefined)).toEqual([]);
+    expect(missingTranslations('{{ asset.assetCode }}')).toEqual([]);
+  });
+
+  it('lists designer languages a locale map lacks, ignoring blank entries', () => {
+    expect(missingTranslations({ en: 'Status', nl: 'Status', de: ' ' })).toEqual(['de', 'es']);
+    expect(missingTranslations({ en: 'A', nl: 'B', de: 'C', es: 'D' })).toEqual([]);
   });
 });

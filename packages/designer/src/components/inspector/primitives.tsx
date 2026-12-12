@@ -12,9 +12,9 @@
  * Internal to `inspector/` — the folder's entry point is `DesignerInspector.tsx`.
  */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Box, ButtonBase, Collapse, IconButton, Switch, TextField,
+  Autocomplete, Box, ButtonBase, Collapse, createFilterOptions, IconButton, Switch, TextField,
   ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from '@mui/material';
 import { ChevronDown, Lock, Plus, RotateCcw } from 'lucide-react';
@@ -373,42 +373,97 @@ export function EditTextInput({ value, onChange, mono = false, placeholder, mult
   );
 }
 
+/** One known field path for the path picker, with its schema type when the host knows it. */
+export interface PathOption {
+  path: string;
+  type?: string;
+}
+
+/** Parent path of a dotted path (`asset.workOrders.code` → `asset.workOrders`); the group header. */
+function parentPath(path: string): string {
+  const dot = path.lastIndexOf('.');
+  return dot < 0 ? '' : path.slice(0, dot);
+}
+
+const defaultPathFilter = createFilterOptions<PathOption>({ stringify: (o) => o.path });
+
 /**
- * Mono path/bind input backed by a native `<datalist>` of the known field paths
- * (`fieldTypes`-derived) — a text input the browser augments into a picker over
- * the known paths, which still accepts a free path (table-column paths are relative
- * to the row item and need not appear in the flat scalar map). Degrades to a plain
- * text field when no options are available.
+ * Mono path/bind input with a searchable picker over the known field paths (`fieldTypes`-
+ * derived). Opening it on an existing value lists every field, grouped by parent object and
+ * tagged with its type, so an author can browse; typing filters by any part of the path. A
+ * free path is still accepted (table-column paths are relative to the row item and need not
+ * appear in the flat map). Degrades to a plain text field when no options are available.
  */
 export function EditPathInput({ value, onChange, options, placeholder, testId }: {
   value: string;
   onChange: (value: string) => void;
-  options?: string[];
+  options?: PathOption[];
   placeholder?: string;
   testId?: string;
 }) {
-  const listId = useId();
-  const hasOptions = !!options && options.length > 0;
-  return (
-    <Box sx={{ width: '100%' }}>
+  // Filter only once the author has typed since opening; on open, show the full list.
+  const [typed, setTyped] = useState(false);
+  const sorted = useMemo(
+    () => [...(options ?? [])].sort((a, b) =>
+      parentPath(a.path).localeCompare(parentPath(b.path)) || a.path.localeCompare(b.path)),
+    [options],
+  );
+  const inputProps = { style: { fontFamily: MONO, fontSize: 12 }, 'data-testid': testId };
+  if (sorted.length === 0) {
+    return (
       <TextField
         size="small"
         fullWidth
         value={value ?? ''}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        inputProps={{
-          style: { fontFamily: MONO, fontSize: 12 },
-          list: hasOptions ? listId : undefined,
-          'data-testid': testId,
-        }}
+        inputProps={inputProps}
       />
-      {hasOptions && (
-        <datalist id={listId}>
-          {options!.map((option) => <option key={option} value={option} />)}
-        </datalist>
+    );
+  }
+  return (
+    <Autocomplete<PathOption, false, false, true>
+      freeSolo
+      openOnFocus
+      fullWidth
+      size="small"
+      options={sorted}
+      value={value ?? ''}
+      inputValue={value ?? ''}
+      onOpen={() => setTyped(false)}
+      onInputChange={(_, next, reason) => {
+        if (reason === 'input' || reason === 'clear') {
+          setTyped(reason === 'input');
+          onChange(next);
+        }
+      }}
+      onChange={(_, next) => onChange(typeof next === 'string' ? next : next?.path ?? '')}
+      getOptionLabel={(o) => (typeof o === 'string' ? o : o.path)}
+      groupBy={(o) => parentPath(o.path) || '·'}
+      filterOptions={(opts, state) => (typed ? defaultPathFilter(opts, state) : opts)}
+      renderOption={(props, o) => {
+        const { key, ...rest } = props as typeof props & { key: string };
+        return (
+          <Box component="li" key={key} {...rest} sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Typography component="span" noWrap sx={{ fontFamily: MONO, fontSize: 12, minWidth: 0 }}>
+              {o.path.slice(o.path.lastIndexOf('.') + 1)}
+            </Typography>
+            {o.type && (
+              <Typography component="span" sx={{ ml: 'auto', flexShrink: 0, fontSize: 10.5, color: '#94A3B8', fontFamily: MONO }}>
+                {o.type}
+              </Typography>
+            )}
+          </Box>
+        );
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          placeholder={placeholder}
+          inputProps={{ ...params.inputProps, ...inputProps }}
+        />
       )}
-    </Box>
+    />
   );
 }
 

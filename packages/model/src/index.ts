@@ -45,6 +45,7 @@ export {
   ELEMENT_DEFAULTS,
   KNOWN_ELEMENT_TYPES,
   resolveLocalized,
+  missingTranslations,
   countChangedProps,
   childElements,
   walkNode,

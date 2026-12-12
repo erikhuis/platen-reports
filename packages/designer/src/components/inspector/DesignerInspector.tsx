@@ -57,7 +57,7 @@ export default function DesignerInspector({ doc, lang, selectedId, fieldTypes, e
 
   // Known field paths (sorted) power the path/bind/groupBy datalists in standard mode.
   const pathOptions = useMemo(
-    () => (fieldTypes ? [...fieldTypes.keys()].sort() : undefined),
+    () => (fieldTypes ? [...fieldTypes].map(([path, type]) => ({ path, type })) : undefined),
     [fieldTypes],
   );
 
