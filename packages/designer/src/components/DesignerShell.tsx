@@ -95,14 +95,36 @@ export interface DesignerLoadedData {
   initialEnabled: boolean;
 }
 
+/** The two editing surfaces a permitted user can work in. */
+export type DesignerAuthoringMode = 'overlay' | 'definition';
+
+const DEFAULT_AUTHORING_MODES: readonly DesignerAuthoringMode[] = ['overlay', 'definition'];
+
 export interface DesignerShellProps {
   reportKey: string;
   data: DesignerLoadedData;
   /** Called after a successful save/revert so the host can refetch the catalogue + definitions. */
   onSaved: () => void;
+  /**
+   * Persists the definition being authored, for a host that stores definitions itself (a
+   * database, say) instead of shipping them as files. When given, definition-authoring mode
+   * gets a Save button next to Export. Resolve on success; throw to report the failure, whose
+   * message the shell shows through the host's `onError`. Omitted ⇒ authoring a definition
+   * saves by Export only, as for definitions a host ships with its build.
+   */
+  onSaveDefinition?: (definitionJson: string) => Promise<void>;
+  /**
+   * The editing surfaces a permitted user may choose from; the first one is where the designer
+   * opens. Defaults to both, overlay first. A host passes `['definition']` for a report it
+   * owns outright (one created at runtime), where an overlay on top would make no sense. With a
+   * single mode the mode switch is hidden.
+   */
+  authoringModes?: readonly DesignerAuthoringMode[];
 }
 
-export default function DesignerShell({ reportKey, data, onSaved }: DesignerShellProps) {
+export default function DesignerShell({
+  reportKey, data, onSaved, onSaveDefinition, authoringModes = DEFAULT_AUTHORING_MODES,
+}: DesignerShellProps) {
   const t = useDesignerT();
   const { api, canEdit, onBack, onSelectReport, onError, confirm } = useReportDesigner();
 
@@ -111,13 +133,15 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
   const [mode, setMode] = useState<DesignerMode>('design');
   // Which editing surface a permitted user is in: overlay (default) or full
   // standard-definition authoring (#2164). Read-only users have neither.
-  const [authoring, setAuthoring] = useState<'overlay' | 'definition'>('overlay');
+  const modes = authoringModes.length > 0 ? authoringModes : DEFAULT_AUTHORING_MODES;
+  const [authoring, setAuthoring] = useState<DesignerAuthoringMode>(modes[0]!);
   const [jsonDock, setJsonDock] = useState<JsonDock>('right');
   const [autoHideToast, setAutoHideToast] = useState(false);
   const [warningsAnchor, setWarningsAnchor] = useState<HTMLElement | null>(null);
   const [problemsAnchor, setProblemsAnchor] = useState<HTMLElement | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [savingDefinition, setSavingDefinition] = useState(false);
   const requestedDockRef = useRef<JsonDock>('right');
 
   // Both editing hooks always run (the standard doc is loaded); the active one is chosen
@@ -189,6 +213,21 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
     setSaveToast(error === null ? t('saved') : (error || t('designerSaveFailed')));
   }, [overlayState, t]);
 
+  const handleSaveDefinition = useCallback(async () => {
+    if (!onSaveDefinition) return;
+    setSavingDefinition(true);
+    try {
+      await onSaveDefinition(standardState.definitionJson);
+      standardState.markSaved();
+      setSaveToast(t('designerDefinitionSaved'));
+      onSaved();
+    } catch (e) {
+      setSaveToast(onError(e) || t('designerDefinitionSaveFailed'));
+    } finally {
+      setSavingDefinition(false);
+    }
+  }, [onSaveDefinition, standardState, t, onSaved, onError]);
+
   const handleRevert = useCallback(async () => {
     const confirmed = await confirm({
       title: t('revertToStandard'),
@@ -253,14 +292,18 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
         </Select>
 
         {/* Edit-mode selector (permitted users): overlay vs standard authoring. */}
-        {canEdit && (
+        {canEdit && modes.length > 1 && (
           <ToggleButtonGroup
             size="small" exclusive value={authoring}
-            onChange={(_, v: 'overlay' | 'definition' | null) => { if (v) setAuthoring(v); }}
+            onChange={(_, v: DesignerAuthoringMode | null) => { if (v) setAuthoring(v); }}
             aria-label={t('designerAuthoringSeg')} data-testid="designer-authoring-seg"
           >
-            <ToggleButton value="overlay" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringTenant')}</ToggleButton>
-            <ToggleButton value="definition" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringStandard')}</ToggleButton>
+            {modes.includes('overlay') && (
+              <ToggleButton value="overlay" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringTenant')}</ToggleButton>
+            )}
+            {modes.includes('definition') && (
+              <ToggleButton value="definition" sx={{ px: 1, py: 0.25, fontSize: 11 }}>{t('designerAuthoringStandard')}</ToggleButton>
+            )}
           </ToggleButtonGroup>
         )}
 
@@ -371,14 +414,25 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
             </Button>
           </>
         )}
-        {/* Export (standard authoring — save is an export, there is no write API). */}
+        {/* Export (standard authoring). Without a host save hook, save IS the export. */}
         {standardMode && (
           <Button
-            size="small" variant="contained" startIcon={<Download size={15} />}
+            size="small" variant={onSaveDefinition ? 'text' : 'contained'} startIcon={<Download size={15} />}
             onClick={() => setExportOpen(true)}
             data-testid="designer-export"
           >
             {t('designerExport')}
+          </Button>
+        )}
+        {/* Save (standard authoring, host-persisted definitions only). */}
+        {standardMode && onSaveDefinition && (
+          <Button
+            size="small" variant="contained" startIcon={<Save size={15} />}
+            disabled={savingDefinition || !standardState.dirty || standardState.problems.length > 0}
+            onClick={handleSaveDefinition}
+            data-testid="designer-save-definition"
+          >
+            {t('save')}
           </Button>
         )}
       </Box>
@@ -395,7 +449,7 @@ export default function DesignerShell({ reportKey, data, onSaved }: DesignerShel
       {standardMode && (
         <Alert severity="info" icon={false} data-testid="designer-standard-banner"
           sx={{ borderRadius: 0, py: 0.25, fontSize: 12 }}>
-          {t('designerStandardBanner')}
+          {t(onSaveDefinition ? 'designerSavedDefinitionBanner' : 'designerStandardBanner')}
         </Alert>
       )}
 

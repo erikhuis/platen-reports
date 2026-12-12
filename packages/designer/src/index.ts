@@ -28,7 +28,7 @@ export type {
 // ── The designer itself ──────────────────────────────────────────────────────
 
 export { default as DesignerShell, DESIGNER_HEADER_HEIGHT } from './components/DesignerShell';
-export type { DesignerLoadedData, DesignerShellProps } from './components/DesignerShell';
+export type { DesignerAuthoringMode, DesignerLoadedData, DesignerShellProps } from './components/DesignerShell';
 export { PROBLEM_MESSAGE_KEYS } from './components/DesignerShell';
 
 // ── Editing models, for a host that drives the designer itself ───────────────
