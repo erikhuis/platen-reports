@@ -5,7 +5,7 @@
  *
  * `EditReportSettingsBody` is rendered only when `editing.settings` is present
  * (standard mode). Every control calls a `DesignerSettingsEditing` callback — the
- * shell mutates the definition document directly. Tenant / read-only modes keep the
+ * shell mutates the definition document directly. Overlay / read-only modes keep the
  * locked `ReportSettingsBody`.
  *
  * Internal to `inspector/` — the folder's entry point is `DesignerInspector.tsx`.

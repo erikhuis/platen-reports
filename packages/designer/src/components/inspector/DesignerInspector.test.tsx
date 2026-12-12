@@ -139,7 +139,7 @@ describe('DesignerInspector', () => {
   });
 });
 
-// ─── Editing mode (tenant overlay) ──────────────────────────────────────────
+// ─── Editing mode (overlay) ──────────────────────────────────────────
 
 function makeEditing(over: Partial<DesignerEditing> = {}): DesignerEditing {
   return {
@@ -201,7 +201,7 @@ describe('DesignerInspector (editing mode)', () => {
     expect(screen.getByText('The bound field is owned by the standard definition')).toBeInTheDocument();
   });
 
-  it('unlocks the path of a tenant-inserted element', async () => {
+  it('unlocks the path of an overlay-inserted element', async () => {
     const user = userEvent.setup();
     const setProp = vi.fn();
     render(
@@ -218,8 +218,8 @@ describe('DesignerInspector (editing mode)', () => {
     const pathField = screen.getByDisplayValue('asset.purchaseCost');
     await user.type(pathField, 'x');
     expect(setProp).toHaveBeenCalledWith('fld-1', 'path', 'asset.purchaseCostx', undefined);
-    // The tenant badge is shown in the header.
-    expect(screen.getByTestId('inspector-tenant-badge')).toBeInTheDocument();
+    // The overlay badge is shown in the header.
+    expect(screen.getByTestId('inspector-overlay-badge')).toBeInTheDocument();
   });
 
   it('shows a "Hidden by this overlay" banner + Restore for a suppressed element', async () => {
@@ -369,7 +369,7 @@ describe('DesignerInspector (standard authoring mode)', () => {
     expect(setProp).toHaveBeenCalledWith('tbl-1', 'bind', 'workOrdersX', undefined);
   });
 
-  it('keeps a standard table bind locked in tenant mode (regression guard)', () => {
+  it('keeps a standard table bind locked in overlay mode (regression guard)', () => {
     // canEditStructure gates a standard element false → the bind stays locked.
     render(
       <DesignerInspector doc={stdDoc} lang="en" selectedId="tbl-1" editing={makeEditing({ canEditStructure: () => false })} />,

@@ -20,6 +20,20 @@ jobs:
   build:
     name: build · test · pack
     runs-on: ubuntu-latest
+    # PlatenReports.Sql's PostgreSQL suite (and the dialect-neutrality proof) runs against this.
+    # Without PLATEN_TEST_POSTGRES those tests skip, so a local `dotnet test` needs no database.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       # fetch-depth: 0 so SourceLink can resolve commit metadata.
       - uses: actions/checkout@v4
@@ -39,6 +53,8 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
+        env:
+          PLATEN_TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=postgres
 
       # Produces .nupkg + .snupkg. Determinism, SourceLink and symbol settings
       # come from Directory.Build.props; ContinuousIntegrationBuild switches

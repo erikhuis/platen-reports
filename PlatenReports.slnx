@@ -7,11 +7,16 @@
     <Project Path="src/PlatenReports.Pdf/PlatenReports.Pdf.csproj" />
     <Project Path="src/PlatenReports.Sql/PlatenReports.Sql.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/PlatenReports.Samples.Sqlite/PlatenReports.Samples.Sqlite.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PlatenReports.Abstractions.Tests/PlatenReports.Abstractions.Tests.csproj" />
     <Project Path="tests/PlatenReports.AspNetCore.Tests/PlatenReports.AspNetCore.Tests.csproj" />
     <Project Path="tests/PlatenReports.Core.Tests/PlatenReports.Core.Tests.csproj" />
     <Project Path="tests/PlatenReports.NCalc.Tests/PlatenReports.NCalc.Tests.csproj" />
     <Project Path="tests/PlatenReports.Pdf.Tests/PlatenReports.Pdf.Tests.csproj" />
+    <Project Path="tests/PlatenReports.Samples.Tests/PlatenReports.Samples.Tests.csproj" />
+    <Project Path="tests/PlatenReports.Sql.Tests/PlatenReports.Sql.Tests.csproj" />
   </Folder>
 </Solution>

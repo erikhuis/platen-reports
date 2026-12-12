@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "key": "work-order-print",
+  "version": "1.0.0",
+  "title": { "en": "Work order", "nl": "Werkorder" },
+  "dataSource": "work-order-print",
+  "parameters": [ { "name": "workOrderId", "type": "guid", "required": true, "label": "Work order" } ],
+  "dataSets": {
+    "connection": "reporting",
+    "dialect": "sqlite",
+    "sets": [
+      {
+        "name": "workOrder", "cardinality": "single", "required": true, "tenantColumn": "tenantId",
+        "sql": [
+          "SELECT wo.Id AS id, wo.TenantId AS tenantId, wo.Number AS number, wo.Title AS title,",
+          "       wo.Status AS status, wo.CreatedAt AS createdAt, wo.DueDate AS dueDate, s.Name AS siteName",
+          "FROM WorkOrders wo JOIN Sites s ON s.Id = wo.SiteId",
+          "WHERE wo.Id = {{workOrderId}} AND wo.TenantId = {{__tenantId}}"
+        ],
+        "columns": [
+          { "name": "id", "type": "guid" }, { "name": "tenantId", "type": "guid" },
+          { "name": "number", "type": "string" }, { "name": "title", "type": "string" },
+          { "name": "status", "type": "string" }, { "name": "createdAt", "type": "date" },
+          { "name": "dueDate", "type": "date" }, { "name": "siteName", "type": "string" }
+        ]
+      },
+      {
+        "name": "lines", "parent": "workOrder", "parentKey": "id", "childKey": "workOrderId",
+        "maxRows": 500, "tenantColumn": "tenantId",
+        "sql": [
+          "SELECT WorkOrderId AS workOrderId, TenantId AS tenantId, LineNo AS lineNo, Description AS description,",
+          "       Quantity AS quantity, UnitPrice AS unitPrice, Quantity * UnitPrice AS amount",
+          "FROM WorkOrderLines",
+          "WHERE WorkOrderId = {{workOrderId}} AND TenantId = {{__tenantId}}",
+          "ORDER BY LineNo"
+        ],
+        "columns": [
+          { "name": "workOrderId", "type": "guid" }, { "name": "tenantId", "type": "guid" },
+          { "name": "lineNo", "type": "number" }, { "name": "description", "type": "string" },
+          { "name": "quantity", "type": "number" }, { "name": "unitPrice", "type": "number" },
+          { "name": "amount", "type": "number" }
+        ]
+      }
+    ]
+  },
+  "body": [
+    { "id": "heading", "type": "text", "text": "Work order {{ workOrder.number }} — {{ workOrder.title }}", "style": { "fontSize": 16, "bold": true } },
+    {
+      "id": "details", "type": "container", "title": { "en": "Details", "nl": "Gegevens" },
+      "children": [
+        {
+          "id": "details-grid", "type": "keyValueGrid",
+          "pairs": [
+            { "id": "kv-status", "label": { "en": "Status", "nl": "Status" }, "path": "workOrder.status" },
+            { "id": "kv-site", "label": { "en": "Site", "nl": "Locatie" }, "path": "workOrder.siteName" },
+            { "id": "kv-created", "label": { "en": "Created", "nl": "Aangemaakt" }, "path": "workOrder.createdAt", "format": "g" },
+            { "id": "kv-due", "label": { "en": "Due", "nl": "Gepland" }, "path": "workOrder.dueDate", "format": "d" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lines-table", "type": "table", "bind": "workOrder.lines",
+      "emptyText": { "en": "No lines.", "nl": "Geen regels." },
+      "columns": [
+        { "id": "col-no", "header": "#", "path": "lineNo" },
+        { "id": "col-desc", "header": { "en": "Description", "nl": "Omschrijving" }, "path": "description" },
+        { "id": "col-qty", "header": { "en": "Qty", "nl": "Aantal" }, "path": "quantity", "format": "0.##", "align": "right" },
+        { "id": "col-price", "header": { "en": "Unit price", "nl": "Prijs" }, "path": "unitPrice", "format": "N2", "align": "right" },
+        { "id": "col-amount", "header": { "en": "Amount", "nl": "Bedrag" }, "path": "amount", "format": "N2", "align": "right" }
+      ],
+      "totals": [ { "columnId": "col-amount", "aggregate": "sum", "format": "N2" } ]
+    },
+    { "id": "lines-truncated", "type": "text", "visibleIf": "workOrder.linesTruncated", "text": "Only the first {{ workOrder.linesCount }} lines are shown." }
+  ]
+}

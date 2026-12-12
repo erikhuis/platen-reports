@@ -31,8 +31,8 @@ export const VIOLET_BORDER = '#DDD6FE';
 /** STANDARD badge text — lighter than the binding violet per the token sheet. */
 export const STANDARD_BADGE_VIOLET = '#7C3AED';
 
-/** Tenant amber (CUSTOMIZED badge / overlay chrome) per the token sheet. */
-export const TENANT_BADGE = { text: '#B45309', bg: '#FFFBEB', border: '#FDE68A' } as const;
+/** Overlay amber (CUSTOMIZED badge / overlay chrome) per the token sheet. */
+export const OVERLAY_BADGE = { text: '#B45309', bg: '#FFFBEB', border: '#FDE68A' } as const;
 
 /** Suppressed/problems red (SUPPRESSED badge / suppressed-row chrome) per the token sheet. */
 export const SUPPRESSED_BADGE = { text: '#B91C1C', bg: '#FEF2F2', border: '#FECACA' } as const;

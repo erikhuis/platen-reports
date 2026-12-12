@@ -40,6 +40,11 @@
          calling the route handlers directly. Not in the ASP.NET Core shared framework;
          referenced directly rather than pulled in transitively via Mvc.Testing. -->
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.7" />
+    <!-- PlatenReports.Sql tests. The package itself references no driver: a host brings its own.
+         Microsoft.Data.Sqlite runs the fast in-memory suite; Npgsql runs the PostgreSQL suite,
+         which skips unless PLATEN_TEST_POSTGRES names a server. -->
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- A runnable host showing Platen Reports on its own: SQL-backed definitions over a SQLite
+       file, no AssetWorld, no ORM. Not published. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>PlatenReports.Samples.Sqlite</RootNamespace>
+    <!-- On so IDE0005 runs; the sample is not published, so missing XML docs are not errors. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/PlatenReports.AspNetCore/PlatenReports.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/PlatenReports.NCalc/PlatenReports.NCalc.csproj" />
+    <ProjectReference Include="../../src/PlatenReports.Sql/PlatenReports.Sql.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Reports/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PlatenReports.Samples.Tests" />
+  </ItemGroup>
+
+</Project>
