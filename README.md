@@ -25,7 +25,7 @@ report.
 | `PlatenReports.Core` | NuGet | The engine: parser, overlay merger, path binder, template renderer, definition sources, reporting service | shipped |
 | `PlatenReports.NCalc` | NuGet | `visibleIf` condition evaluation | shipped |
 | `PlatenReports.AspNetCore` | NuGet | Endpoint mapping, DI, and the authorization port | shipped |
-| `PlatenReports.Sql` | NuGet | SQL data provider | placeholder |
+| `PlatenReports.Sql` | NuGet | SQL data provider: a definition's own `SELECT`s over ADO.NET. PostgreSQL and SQLite | shipped |
 | `PlatenReports.Pdf` | NuGet | PDF layout + output | placeholder |
 | `@platen-reports/model` | npm | Document model, overlay algebra and wire contracts. **No framework, no dependencies.** | shipped |
 | `@platen-reports/designer` | npm | React report designer | shipped |
@@ -116,6 +116,32 @@ answer `404`, denying hides whether the report exists. Both are reasonable; pick
 For samples and local development, `AddAllowAllReportAuthorizer()` opens everything and logs a
 warning at startup saying so.
 
+### Reports straight from SQL
+
+`PlatenReports.Sql` lets a definition carry its own queries in a `dataSets` block, so a report
+needs no hand-written provider and no ORM. PostgreSQL and SQLite today; the package references no
+driver, so the host brings its own Npgsql or Microsoft.Data.Sqlite.
+
+```csharp
+builder.Services.AddSqlReportDataProviders(
+[
+    new SqlReportConnection("reporting", SqlDialect.Postgres,
+        () => new NpgsqlConnection(builder.Configuration.GetConnectionString("ReportingReadOnly"))),
+]);
+
+// After Build(): refuse to start if the reporting connection can write.
+await SqlReadOnlyCanary.EnsureReadOnlyAsync(app.Services.GetRequiredService<SqlReportConnections>());
+```
+
+> **`{{name}}` inside `sql` is a bound parameter, not Scriban.** Only a bare parameter name is
+> allowed between the braces; filters, expressions and dotted paths are validation errors.
+
+[`samples/PlatenReports.Samples.Sqlite`](samples/PlatenReports.Samples.Sqlite) is a runnable host that
+does exactly this over a SQLite file: `dotnet run --project samples/PlatenReports.Samples.Sqlite`.
+
+Read [docs/sql-provider.md](docs/sql-provider.md) before deploying it: the security model depends on a
+read-only database principal that only the host can provide.
+
 ## Non-goals
 
 These are out of scope by decision, not by omission. Scope creep into a general
@@ -149,3 +175,5 @@ holder.
 - [Versioning policy](docs/versioning.md) — lockstep releases, the 0.x window
 - [`schemaVersion` policy](docs/schema-version.md) — format compatibility, the
   three version axes, conformance rules
+- [SQL data provider](docs/sql-provider.md) — the `dataSets` format, dialects, the
+  security model and deployment checklist
