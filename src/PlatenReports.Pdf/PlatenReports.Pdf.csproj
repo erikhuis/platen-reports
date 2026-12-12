@@ -2,9 +2,34 @@
 
   <PropertyGroup>
     <PackageId>PlatenReports.Pdf</PackageId>
-    <Description>PDF layout and output for Platen Reports. Placeholder release reserving the package id — not yet implemented.</Description>
+    <Description>PDF layout and output for Platen Reports: a purpose-built layout engine (box model, weighted rows, page breaks, repeating table headers, two-pass page counters) over PDFsharp.</Description>
     <RootNamespace>PlatenReports.Pdf</RootNamespace>
     <IsPackable>true</IsPackable>
+    <!-- Reflection-heavy collaborators in Core (ReportDataTreeBuilder, ReportFieldDescriber)
+         make an AOT claim untrue; say so rather than let a host discover it (issue #24). -->
+    <IsAotCompatible>false</IsAotCompatible>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PlatenReports.Core/PlatenReports.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PDFsharp" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <!-- Lato 2.015 (SIL OFL 1.1), the face the incumbent renderer printed with. Embedded so
+       output does not depend on what fonts a Linux container happens to have. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/*.ttf" LogicalName="PlatenReports.Pdf.Fonts.%(Filename)%(Extension)" />
+    <None Include="Fonts/OFL.txt" Pack="true" PackagePath="licenses/Lato-OFL.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PlatenReports.Pdf.Tests" />
+  </ItemGroup>
 
 </Project>
