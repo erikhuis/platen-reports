@@ -385,3 +385,45 @@ describe('DesignerOutline — standard-mode drag-reorder', () => {
     );
   });
 });
+
+describe('DesignerOutline — inline add field / column and translation badge', () => {
+  const onSelect = vi.fn();
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  it('appends a pair to a key-value grid from its row + and selects it', () => {
+    const editing = makeStandardEditing();
+    render(<DesignerOutline doc={doc} lang="en" selectedId={REPORT_SETTINGS_ID} onSelect={onSelect} editing={editing} />);
+
+    fireEvent.click(screen.getByTestId('designer-outline-add-item-grid-general'));
+    expect(editing.insert).toHaveBeenCalledTimes(1);
+    const [skeleton, target] = (editing.insert as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(skeleton).toEqual({ id: 'kvp-1', label: { en: 'Label' }, path: '' });
+    expect(target).toEqual({ anchor: 'pair-value', position: 'after', section: 'body' });
+    expect(onSelect).toHaveBeenCalledWith('kvp-1');
+  });
+
+  it('appends a column to a table from its row +', () => {
+    const editing = makeStandardEditing();
+    render(<DesignerOutline doc={doc} lang="en" selectedId={REPORT_SETTINGS_ID} onSelect={onSelect} editing={editing} />);
+
+    fireEvent.click(screen.getByTestId('designer-outline-add-item-tbl-materials'));
+    const [skeleton, target] = (editing.insert as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(skeleton).toMatchObject({ header: { en: 'Column' }, path: '' });
+    expect(target).toMatchObject({ anchor: 'col-qty', position: 'after' });
+  });
+
+  it('offers no inline add item in overlay mode', () => {
+    render(<DesignerOutline doc={doc} lang="en" selectedId={REPORT_SETTINGS_ID} onSelect={onSelect} editing={makeEditing()} />);
+    expect(screen.queryByTestId('designer-outline-add-item-grid-general')).not.toBeInTheDocument();
+  });
+
+  it('flags rows whose label lacks some designer languages', () => {
+    render(<DesignerOutline doc={doc} lang="en" selectedId={REPORT_SETTINGS_ID} onSelect={onSelect} />);
+    expect(screen.getByTestId('designer-outline-missing-lang-card-general'))
+      .toHaveAttribute('aria-label', 'designerMissingTranslations(DE, ES)');
+    expect(screen.getByTestId('designer-outline-missing-lang-pair-status'))
+      .toHaveAttribute('aria-label', 'designerMissingTranslations(NL, DE, ES)');
+    // A plain-string label is language-neutral.
+    expect(screen.queryByTestId('designer-outline-missing-lang-hdr-title')).not.toBeInTheDocument();
+  });
+});

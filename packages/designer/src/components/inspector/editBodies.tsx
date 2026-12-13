@@ -29,12 +29,12 @@ import LangText from '../../LangText';
 import { MONO_FONT as MONO } from '../designerConstants';
 import {
   AddItemButton, AdvSection, EditColorInput, EditFieldRow, EditNumberInput, EditPathInput, EditSeg,
-  EditTextInput, EditToggle, ItemList, ListLabel, LockedControl, NoteText, SLATE,
+  EditTextInput, EditToggle, type PathOption, ItemList, ListLabel, LockedControl, NoteText, SLATE,
 } from './primitives';
 import { TotalsList } from './readOnlySections';
 import {
   EditLayoutAdv, EditStyleAdv, EditTotalsEditor, EditValueSource, EditVisibilityAdv,
-  addSubNode, canEditStructureOf,
+  addItemTo, canEditStructureOf,
 } from './editSections';
 
 function EditTextBody({ element, id, lang, editing }: {
@@ -62,7 +62,7 @@ function EditTextBody({ element, id, lang, editing }: {
 
 function EditFieldBody({ element, id, lang, editing, pathOptions }: {
   element: Extract<ReportElementNode, { type: 'field' }>; id: string; lang: DesignerLanguage; editing: DesignerEditing;
-  pathOptions?: string[];
+  pathOptions?: PathOption[];
 }) {
   const t = useDesignerT();
   const insert = editing.isOverlayInsert(id);
@@ -219,12 +219,7 @@ function EditKvGridBody({ element, id, lang, editing, doc, overlay, onSelect }: 
   const insert = editing.isOverlayInsert(id);
   const canEdit = canEditStructureOf(editing, id);
   const columnsDefault = ELEMENT_DEFAULTS.keyValueGrid.columns as number;
-  const addField = () => addSubNode({
-    editing, doc, overlay, ownerId: id, prefix: 'kvp',
-    existingIds: element.pairs.map((p) => p.id),
-    build: (fieldId) => ({ id: fieldId, label: { en: 'Label' }, path: '' }),
-    onSelect,
-  });
+  const addField = () => addItemTo({ editing, doc, overlay, owner: element, onSelect });
   const columnsSeg = (
     <EditSeg
       value={element.columns ?? columnsDefault}
@@ -257,7 +252,7 @@ function EditKvGridBody({ element, id, lang, editing, doc, overlay, onSelect }: 
 
 function EditTableBody({ element, id, lang, editing, doc, overlay, onSelect, pathOptions }: {
   element: TableElementNode; id: string; lang: DesignerLanguage; editing: DesignerEditing;
-  doc: ReportDefinitionDoc; overlay?: ReportOverlayDoc; onSelect?: (id: string) => void; pathOptions?: string[];
+  doc: ReportDefinitionDoc; overlay?: ReportOverlayDoc; onSelect?: (id: string) => void; pathOptions?: PathOption[];
 }) {
   const t = useDesignerT();
   const insert = editing.isOverlayInsert(id);
@@ -267,12 +262,7 @@ function EditTableBody({ element, id, lang, editing, doc, overlay, onSelect, pat
   );
   const groupingCount = (element.groupBy ? 1 : 0) + (element.groupTotals?.length ?? 0) + (element.totals?.length ?? 0);
   const emptyPagingCount = (element.emptyText ? 1 : 0) + (element.repeatHeader === false ? 1 : 0);
-  const addColumn = () => addSubNode({
-    editing, doc, overlay, ownerId: id, prefix: 'col',
-    existingIds: element.columns.map((c) => c.id),
-    build: (colId) => ({ id: colId, header: { en: 'Column' }, path: '' }),
-    onSelect,
-  });
+  const addColumn = () => addItemTo({ editing, doc, overlay, owner: element, onSelect });
   return (
     <>
       <EditFieldRow label={t('designerFieldListSource')} touched={insert && editing.touchedProps(id).has('bind')} onReset={insert ? () => editing.resetProp(id, 'bind') : undefined}>
@@ -448,7 +438,7 @@ function EditLineBody({ element, id, editing }: {
 }
 
 export function EditTableColumnBody({ column, id, lang, editing, pathOptions }: {
-  column: TableColumnNode; id: string; lang: DesignerLanguage; editing: DesignerEditing; pathOptions?: string[];
+  column: TableColumnNode; id: string; lang: DesignerLanguage; editing: DesignerEditing; pathOptions?: PathOption[];
 }) {
   const t = useDesignerT();
   const isTemplate = column.template != null;
@@ -523,7 +513,7 @@ export function EditTableColumnBody({ column, id, lang, editing, pathOptions }: 
 }
 
 export function EditPairBody({ pair, id, lang, editing, pathOptions }: {
-  pair: KeyValuePairNode; id: string; lang: DesignerLanguage; editing: DesignerEditing; pathOptions?: string[];
+  pair: KeyValuePairNode; id: string; lang: DesignerLanguage; editing: DesignerEditing; pathOptions?: PathOption[];
 }) {
   const t = useDesignerT();
   const isTemplate = pair.template != null;
@@ -561,7 +551,7 @@ export function EditPairBody({ pair, id, lang, editing, pathOptions }: {
 /** Dispatch an editable element body by type. */
 export function EditElementBody({ element, id, lang, editing, doc, overlay, onSelect, pathOptions }: {
   element: ReportElementNode; id: string; lang: DesignerLanguage; editing: DesignerEditing;
-  doc: ReportDefinitionDoc; overlay?: ReportOverlayDoc; onSelect?: (id: string) => void; pathOptions?: string[];
+  doc: ReportDefinitionDoc; overlay?: ReportOverlayDoc; onSelect?: (id: string) => void; pathOptions?: PathOption[];
 }) {
   switch (element.type) {
     case 'text': return <EditTextBody element={element} id={id} lang={lang} editing={editing} />;

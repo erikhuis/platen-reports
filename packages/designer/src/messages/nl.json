@@ -157,6 +157,7 @@
   "designerStyleAlign": "Uitlijning",
   "designerStyleBold": "Vet",
   "designerStyleItalic": "Cursief",
+  "designerMissingTranslations": "Vertaling ontbreekt: {langs}",
   "designerSuppressedBadge": "VERBORGEN",
   "designerTenantBanner": "{title} v{version} aanpassen. Wijzigingen worden opgeslagen als een aanpassings-overlay; het standaardrapport blijft ongewijzigd.",
   "designerTenantInsertBadge": "EIGEN",

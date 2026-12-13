@@ -157,6 +157,7 @@
   "designerStyleAlign": "Ausrichtung",
   "designerStyleBold": "Fett",
   "designerStyleItalic": "Kursiv",
+  "designerMissingTranslations": "Übersetzung fehlt: {langs}",
   "designerSuppressedBadge": "AUSGEBLENDET",
   "designerTenantBanner": "{title} v{version} wird angepasst. Änderungen werden als Anpassungs-Overlay gespeichert; der Standardbericht bleibt unverändert.",
   "designerTenantInsertBadge": "EIGEN",
