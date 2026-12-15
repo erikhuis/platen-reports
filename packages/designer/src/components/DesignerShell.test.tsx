@@ -198,3 +198,73 @@ describe('DesignerShell host contract', () => {
     expect(mockDeleteOverlay).not.toHaveBeenCalled();
   });
 });
+
+describe('DesignerShell host-persisted definitions', () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  function renderOwned(onSaveDefinition: (json: string) => Promise<void>, onSaved = vi.fn()) {
+    rtlRender(
+      <DesignerTestProvider api={api} canEdit>
+        <DesignerShell
+          reportKey="asset-print"
+          data={data}
+          onSaved={onSaved}
+          onSaveDefinition={onSaveDefinition}
+          authoringModes={['definition']}
+        />
+      </DesignerTestProvider>,
+    );
+    return onSaved;
+  }
+
+  /** Edits the report title in the settings inspector, which is selected on open. */
+  function editTitle(value: string) {
+    const input = screen.getByDisplayValue('Asset card');
+    fireEvent.change(input, { target: { value } });
+  }
+
+  it('opens in definition mode with no mode switch when that is the only mode', () => {
+    renderOwned(vi.fn());
+    expect(screen.queryByTestId('designer-authoring-seg')).not.toBeInTheDocument();
+    expect(screen.getByTestId('designer-standard-badge')).toBeInTheDocument();
+    expect(screen.queryByTestId('designer-overlay-banner')).not.toBeInTheDocument();
+    expect(screen.getByTestId('designer-export')).toBeInTheDocument();
+    // Nothing to save until something changes.
+    expect(screen.getByTestId('designer-save-definition')).toBeDisabled();
+  });
+
+  it('hands the edited definition to the host and becomes clean again', async () => {
+    const save = vi.fn<(json: string) => Promise<void>>().mockResolvedValue();
+    const onSaved = renderOwned(save);
+
+    editTitle('Asset sheet');
+    const button = screen.getByTestId('designer-save-definition');
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const saved = JSON.parse(save.mock.calls[0]![0]) as ReportDefinitionDoc;
+    expect(saved.title).toEqual({ en: 'Asset sheet' });
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId('designer-save-definition')).toBeDisabled());
+  });
+
+  it('shows the host error and stays dirty when saving fails', async () => {
+    const save = vi.fn<(json: string) => Promise<void>>().mockRejectedValue(new Error('Key is taken'));
+    const onSaved = renderOwned(save);
+
+    editTitle('Asset sheet');
+    fireEvent.click(screen.getByTestId('designer-save-definition'));
+
+    expect(await screen.findByText(/Key is taken/)).toBeInTheDocument();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.getByTestId('designer-save-definition')).toBeEnabled();
+  });
+
+  it('keeps Export as the only save when the host supplies no save hook', () => {
+    renderShell({ canEdit: true });
+    fireEvent.click(screen.getByText('designerAuthoringStandard'));
+    expect(screen.getByTestId('designer-export')).toBeInTheDocument();
+    expect(screen.queryByTestId('designer-save-definition')).not.toBeInTheDocument();
+  });
+});

@@ -99,6 +99,25 @@ against an unmodified `createTheme()` and ships no stylesheet.
 With no i18n library of your own, `createDesignerTranslate(locale)` returns a translator over the
 bundle for that locale.
 
+Definitions you ship with your build are authored in the designer and saved by **Export**: you
+commit the JSON. If your host also stores definitions itself, for reports its users create at
+runtime, pass `onSaveDefinition` and the designer shows a Save button that hands you the JSON to
+persist. `authoringModes={['definition']}` opens such a report straight in definition mode and
+hides the overlay (customize) mode, which has no point on a report the user owns outright:
+
+```tsx
+<DesignerShell
+  reportKey={key}
+  data={loaded}
+  onSaved={reload}
+  onSaveDefinition={(json) => api.saveMyDefinition(key, json)}
+  authoringModes={['definition']}
+/>
+```
+
+Your `IReportDefinitionSource` then serves those stored definitions alongside the shipped ones
+(see `CompositeDefinitionSource`).
+
 ### Authorization is yours
 
 There is **no default `IReportAuthorizer`**, and that is deliberate: a permissive default would

@@ -27,13 +27,18 @@ export interface StandardEditingState {
   dirty: boolean;
   /** Suggested export filename `<key>.<version>.json`. */
   exportFileName: string;
+  /**
+   * Makes the current draft the new clean baseline, so `dirty` turns false. Call it after a host
+   * has persisted the definition (`DesignerShell`'s `onSaveDefinition`).
+   */
+  markSaved: () => void;
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 export function useStandardEditing(initial: ReportDefinitionDoc): StandardEditingState {
   const [doc, setDoc] = useState<ReportDefinitionDoc>(initial);
-  const initialJsonRef = useRef(serializeDefinition(initial));
+  const [baselineJson, setBaselineJson] = useState(() => serializeDefinition(initial));
 
   const docRef = useRef(doc);
   docRef.current = doc;
@@ -85,8 +90,9 @@ export function useStandardEditing(initial: ReportDefinitionDoc): StandardEditin
 
   const problems = useMemo(() => validateDefinition(doc), [doc]);
   const definitionJson = useMemo(() => serializeDefinition(doc), [doc]);
-  const dirty = definitionJson !== initialJsonRef.current;
+  const dirty = definitionJson !== baselineJson;
   const exportFileName = `${doc.key}.${doc.version}.json`;
+  const markSaved = useCallback(() => setBaselineJson(definitionJson), [definitionJson]);
 
-  return { doc, definitionJson, editing, problems, dirty, exportFileName };
+  return { doc, definitionJson, editing, problems, dirty, exportFileName, markSaved };
 }
