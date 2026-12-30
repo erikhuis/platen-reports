@@ -99,9 +99,14 @@ export default function LangText({
       {label && (
         <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary' }}>{label}</Typography>
       )}
-      <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'flex-start' }}>
+      {/* Single-line: the button stretches to the field's own height, whatever the host theme
+          makes that. Multiline: it keeps its natural height at the top of the text area. */}
+      <Box sx={{ display: 'flex', gap: 0.75, alignItems: multiline ? 'flex-start' : 'stretch' }}>
+        {/* margin="none": a host theme may default TextField to a dense margin, which would
+            push the field out of line with the button. */}
         <TextField
           size="small"
+          margin="none"
           fullWidth
           multiline={multiline}
           minRows={multiline ? 3 : undefined}
@@ -112,7 +117,7 @@ export default function LangText({
           inputProps={{ 'aria-label': label ?? t('designerLangTextPrimary', { lang: lang.toUpperCase() }) }}
         />
         <Tooltip title={t('designerLangTextOtherLocales')}>
-          <span>
+          <Box component="span" sx={{ display: 'flex', flexShrink: 0 }}>
             <IconButton
               size="small"
               aria-label={t('designerLangTextOtherLocales')}
@@ -127,7 +132,7 @@ export default function LangText({
                 {filledCount}/{DESIGNER_LANGUAGES.length}
               </Typography>
             </IconButton>
-          </span>
+          </Box>
         </Tooltip>
       </Box>
       <Collapse in={open} unmountOnExit>
@@ -151,6 +156,7 @@ export default function LangText({
               </Typography>
               <TextField
                 size="small"
+                margin="none"
                 fullWidth
                 multiline={multiline}
                 minRows={multiline ? 2 : undefined}
